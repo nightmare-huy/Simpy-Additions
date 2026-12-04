@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "QLQ",
+    "DAD",
+    "DRD"
+  ],
+  "key": {
+    "Q": {
+      "item": "minecraft:glowstone"
+    },
+    "L": {
+      "item": "minecraft:lapis_block"
+    },
+    "D": {
+      "item": "minecraft:diamond"
+    },
+    "R": {
+      "item": "minecraft:redstone_block"
+    },
+    "A": {
+      "item": "simpyadditions:advanced_solar_panel"
+    }
+  },
+  "result": {
+    "id": "simpyadditions:elite_solar_panel",
+    "count": 1
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "replace": false,
+  "values": [
+    "simpyadditions:advanced_growth_accelerator",
+    "simpyadditions:advanced_coal_generator",
+    "simpyadditions:advanced_solar_panel",
+    "simpyadditions:elite_growth_accelerator",
+    "simpyadditions:elite_coal_generator",
+    "simpyadditions:elite_solar_panel"
+  ]
+}

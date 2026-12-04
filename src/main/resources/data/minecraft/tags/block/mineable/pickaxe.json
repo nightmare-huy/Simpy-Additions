@@ -1,0 +1,20 @@
+{
+  "replace": false,
+  "values": [
+    "simpyadditions:basic_growth_accelerator",
+    "simpyadditions:basic_coal_generator",
+    "simpyadditions:basic_solar_panel",
+    "simpyadditions:advanced_growth_accelerator",
+    "simpyadditions:advanced_coal_generator",
+    "simpyadditions:advanced_solar_panel",
+    "simpyadditions:elite_growth_accelerator",
+    "simpyadditions:elite_coal_generator",
+    "simpyadditions:elite_solar_panel",
+    "simpyadditions:ultimate_growth_accelerator",
+    "simpyadditions:ultimate_coal_generator",
+    "simpyadditions:ultimate_solar_panel",
+    "simpyadditions:supreme_growth_accelerator",
+    "simpyadditions:supreme_coal_generator",
+    "simpyadditions:supreme_solar_panel"
+  ]
+}

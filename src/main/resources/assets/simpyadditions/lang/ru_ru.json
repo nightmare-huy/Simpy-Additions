@@ -1,0 +1,55 @@
+{
+  "itemGroup.simpyadditions": "Simpy Additions",
+
+  "block.simpyadditions.basic_growth_accelerator": "Базовый ускоритель роста",
+  "block.simpyadditions.advanced_growth_accelerator": "Продвинутый ускоритель роста",
+  "block.simpyadditions.elite_growth_accelerator": "Элитный ускоритель роста",
+  "block.simpyadditions.ultimate_growth_accelerator": "Ультимативный ускоритель роста",
+  "block.simpyadditions.supreme_growth_accelerator": "Высший ускоритель роста Simpy",
+
+  "block.simpyadditions.basic_coal_generator": "Базовый угольный генератор",
+  "block.simpyadditions.advanced_coal_generator": "Продвинутый угольный генератор",
+  "block.simpyadditions.elite_coal_generator": "Элитный угольный генератор",
+  "block.simpyadditions.ultimate_coal_generator": "Ультимативный угольный генератор",
+  "block.simpyadditions.supreme_coal_generator": "Высший угольный генератор Simpy",
+
+  "block.simpyadditions.basic_solar_panel": "Базовая солнечная панель",
+  "block.simpyadditions.advanced_solar_panel": "Продвинутая солнечная панель",
+  "block.simpyadditions.elite_solar_panel": "Элитная солнечная панель",
+  "block.simpyadditions.ultimate_solar_panel": "Ультимативная солнечная панель",
+  "block.simpyadditions.supreme_solar_panel": "Высшая солнечная панель Simpy",
+
+  "gui.simpyadditions.radius_value": "Радиус: %s (%sx%s)",
+  "gui.simpyadditions.show_area": "Зона работы: %s",
+  "gui.simpyadditions.redstone_mode": "Редстоун: %s",
+  "gui.simpyadditions.state.on": "ВКЛ",
+  "gui.simpyadditions.state.off": "ВЫКЛ",
+  "gui.simpyadditions.redstone.always_active": "Всегда",
+  "gui.simpyadditions.redstone.high_signal": "Сигнал",
+  "gui.simpyadditions.redstone.low_signal": "Без сигнала",
+
+  "gui.simpyadditions.output_label": "Выход:",
+  "gui.simpyadditions.efficiency_label": "КПД:",
+
+  "gui.simpyadditions.solar.status.active": "Солнце активно",
+  "gui.simpyadditions.solar.status.blocked": "Перекрыто",
+  "gui.simpyadditions.solar.status.night": "Ночь",
+  "gui.simpyadditions.solar.status.raining": "Дождь",
+  "gui.simpyadditions.solar.status.no_skylight": "Нет неба",
+  "gui.simpyadditions.solar.output": "+%s FE/t",
+
+  "tooltip.simpyadditions.tier": "Тир %s",
+  "tooltip.simpyadditions.buffer": "Буфер: %s FE",
+  "tooltip.simpyadditions.generation": "Выработка: %s FE/t",
+  "tooltip.simpyadditions.accelerator.area": "Макс. радиус: %s (%sx%s, Y: -1..+2)",
+  "tooltip.simpyadditions.accelerator.interval": "Интервал: %s тиков (%s сек)",
+  "tooltip.simpyadditions.accelerator.usage": "Макс. потребление: %s FE/t",
+  "tooltip.simpyadditions.coal.efficiency": "КПД топлива: %s",
+  "tooltip.simpyadditions.solar.note": "Передаёт FE вниз и по сторонам",
+
+  "tooltip.simpyadditions.energy_stored": "%s / %s FE",
+  "tooltip.simpyadditions.energy_consumption": "Потребление: %s FE/t",
+  "tooltip.simpyadditions.energy_generation": "Выработка: %s FE/t",
+  "tooltip.simpyadditions.burn_remaining": "Осталось: %s сек",
+  "tooltip.simpyadditions.idle": "Ожидание (добавьте топливо)"
+}

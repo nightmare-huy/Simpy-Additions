@@ -1,0 +1,74 @@
+name: Build & NeoForge 1.21.1 Sandbox Test
+
+on:
+  push:
+    branches:
+      - '**'
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    name: Build JAR & Run GameTest Server (MC 1.21.1)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Make gradlew executable
+        run: chmod +x ./gradlew
+
+      - name: Build mod JAR (Gradle)
+        run: ./gradlew build --no-daemon -Dorg.gradle.jvmargs="-Xmx3G" --stacktrace
+
+      - name: Verify built JAR contents
+        run: |
+          JAR=$(ls -1 build/libs/simpyadditions-*.jar | grep -vE '(-sources|-javadoc)\.jar$' | head -n 1)
+          echo "Found JAR: $JAR"
+          test -f "$JAR"
+          jar tf "$JAR" | grep -q "META-INF/neoforge.mods.toml"
+          jar tf "$JAR" | grep -q "simpyadditions.png"
+          jar tf "$JAR" | grep -q "com/simpy/simpyadditions/SimpyAdditions.class"
+          jar tf "$JAR" | grep -q "assets/simpyadditions/lang/en_us.json"
+          jar tf "$JAR" | grep -q "assets/simpyadditions/lang/ru_ru.json"
+          jar tf "$JAR" | grep -q "data/simpyadditions/recipe/supreme_growth_accelerator.json"
+          jar tf "$JAR" | grep -q "data/simpyadditions/loot_table/blocks/supreme_growth_accelerator.json"
+          ls -lh "$JAR"
+
+      - name: Run NeoForge 1.21.1 headless GameTest sandbox
+        run: ./gradlew runGameTestServer --no-daemon -Dorg.gradle.jvmargs="-Xmx3G" --stacktrace
+
+      - name: Upload built mod JAR
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: simpyadditions-1.21.1-neoforge-jar
+          path: |
+            build/libs/simpyadditions-*.jar
+            !build/libs/*-sources.jar
+            !build/libs/*-javadoc.jar
+          if-no-files-found: error
+
+      - name: Upload GameTest server logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gametest-server-logs
+          path: |
+            run/logs/
+            run/crash-reports/
+          if-no-files-found: ignore

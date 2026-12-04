@@ -1,0 +1,55 @@
+{
+  "itemGroup.simpyadditions": "Simpy Additions",
+
+  "block.simpyadditions.basic_growth_accelerator": "Basic Growth Accelerator",
+  "block.simpyadditions.advanced_growth_accelerator": "Advanced Growth Accelerator",
+  "block.simpyadditions.elite_growth_accelerator": "Elite Growth Accelerator",
+  "block.simpyadditions.ultimate_growth_accelerator": "Ultimate Growth Accelerator",
+  "block.simpyadditions.supreme_growth_accelerator": "Simpy Supreme Growth Accelerator",
+
+  "block.simpyadditions.basic_coal_generator": "Basic Coal Generator",
+  "block.simpyadditions.advanced_coal_generator": "Advanced Coal Generator",
+  "block.simpyadditions.elite_coal_generator": "Elite Coal Generator",
+  "block.simpyadditions.ultimate_coal_generator": "Ultimate Coal Generator",
+  "block.simpyadditions.supreme_coal_generator": "Simpy Supreme Coal Generator",
+
+  "block.simpyadditions.basic_solar_panel": "Basic Solar Panel",
+  "block.simpyadditions.advanced_solar_panel": "Advanced Solar Panel",
+  "block.simpyadditions.elite_solar_panel": "Elite Solar Panel",
+  "block.simpyadditions.ultimate_solar_panel": "Ultimate Solar Panel",
+  "block.simpyadditions.supreme_solar_panel": "Simpy Supreme Solar Panel",
+
+  "gui.simpyadditions.radius_value": "Radius: %s (%sx%s)",
+  "gui.simpyadditions.show_area": "Show Area: %s",
+  "gui.simpyadditions.redstone_mode": "Redstone: %s",
+  "gui.simpyadditions.state.on": "ON",
+  "gui.simpyadditions.state.off": "OFF",
+  "gui.simpyadditions.redstone.always_active": "Always",
+  "gui.simpyadditions.redstone.high_signal": "High",
+  "gui.simpyadditions.redstone.low_signal": "Low",
+
+  "gui.simpyadditions.output_label": "Output:",
+  "gui.simpyadditions.efficiency_label": "Efficiency:",
+
+  "gui.simpyadditions.solar.status.active": "Daylight Active",
+  "gui.simpyadditions.solar.status.blocked": "Blocked",
+  "gui.simpyadditions.solar.status.night": "Blocked (Night)",
+  "gui.simpyadditions.solar.status.raining": "Blocked (Rain)",
+  "gui.simpyadditions.solar.status.no_skylight": "Blocked (No Sky)",
+  "gui.simpyadditions.solar.output": "+%s FE/t",
+
+  "tooltip.simpyadditions.tier": "Tier %s",
+  "tooltip.simpyadditions.buffer": "Buffer: %s FE",
+  "tooltip.simpyadditions.generation": "Generation: %s FE/t",
+  "tooltip.simpyadditions.accelerator.area": "Max Radius: %s (%sx%s, Y: -1..+2)",
+  "tooltip.simpyadditions.accelerator.interval": "Interval: %s ticks (%ss)",
+  "tooltip.simpyadditions.accelerator.usage": "Max Consumption: %s FE/t",
+  "tooltip.simpyadditions.coal.efficiency": "Fuel Efficiency: %s",
+  "tooltip.simpyadditions.solar.note": "Outputs FE down and to sides",
+
+  "tooltip.simpyadditions.energy_stored": "%s / %s FE",
+  "tooltip.simpyadditions.energy_consumption": "Consumption: %s FE/t",
+  "tooltip.simpyadditions.energy_generation": "Generation: %s FE/t",
+  "tooltip.simpyadditions.burn_remaining": "Burn time: %ss",
+  "tooltip.simpyadditions.idle": "Idle (insert solid fuel)"
+}

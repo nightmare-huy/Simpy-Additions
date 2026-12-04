@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "active=false": {
+      "model": "simpyadditions:block/ultimate_growth_accelerator"
+    },
+    "active=true": {
+      "model": "simpyadditions:block/ultimate_growth_accelerator_active"
+    }
+  }
+}

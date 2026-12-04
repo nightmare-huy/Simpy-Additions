@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "NBN",
+    "RAR",
+    "NBN"
+  ],
+  "key": {
+    "N": {
+      "item": "minecraft:netherite_ingot"
+    },
+    "B": {
+      "item": "minecraft:diamond_block"
+    },
+    "R": {
+      "item": "minecraft:blaze_rod"
+    },
+    "A": {
+      "item": "simpyadditions:elite_coal_generator"
+    }
+  },
+  "result": {
+    "id": "simpyadditions:ultimate_coal_generator",
+    "count": 1
+  }
+}
