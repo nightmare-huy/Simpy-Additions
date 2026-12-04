@@ -1,0 +1,120 @@
+name: Capture In-Game Screenshots (MC 1.21.1)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - '**'
+
+permissions:
+  contents: write
+
+jobs:
+  capture-screenshots:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[capture-screenshots]')
+    name: Launch NeoForge 1.21.1 Client (Xvfb + Mesa llvmpipe)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Xvfb & Mesa software OpenGL (llvmpipe)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 mesa-utils libxrandr2 libxinerama1 libxcursor1 libxi6 libxxf86vm1 libopenal1
+
+      - name: Set up JDK 21 (Temurin)
+        uses: actions/setup-java@v5
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Make gradlew executable
+        run: chmod +x ./gradlew
+
+      - name: Seed Minecraft options.txt for clean headless capture
+        run: |
+          mkdir -p run docs/screenshots
+          cat <<'EOF' > run/options.txt
+          lang:ru_ru
+          onboardAccessibility:false
+          skipMultiplayerWarning:true
+          pauseOnLostFocus:false
+          renderDistance:4
+          simulationDistance:4
+          graphicsMode:1
+          ao:true
+          guiScale:3
+          fov:0.0
+          fullscreen:false
+          overrideWidth:1280
+          overrideHeight:720
+          soundCategory_master:0.0
+          maxFps:60
+          EOF
+
+      - name: Run Minecraft 1.21.1 NeoForge client & capture screenshots
+        env:
+          LIBGL_ALWAYS_SOFTWARE: '1'
+          GALLIUM_DRIVER: 'llvmpipe'
+          MESA_GL_VERSION_OVERRIDE: '4.5'
+          MESA_GLSL_VERSION_OVERRIDE: '450'
+          LP_NUM_THREADS: '4'
+          ALSOFT_DRIVERS: 'null'
+        run: |
+          timeout 900 xvfb-run -a -s "-screen 0 1280x720x24" \
+            ./gradlew runScreenshotClient --no-daemon -Dorg.gradle.jvmargs="-Xmx3G" --stacktrace
+
+      - name: Verify captured screenshots
+        run: |
+          ls -lh docs/screenshots/
+          for f in \
+            01_all_machines_showcase.png \
+            02_growth_area_3d_box.png \
+            03_gui_growth_accelerator.png \
+            04_gui_coal_generator.png \
+            05_gui_solar_panel.png; do
+            test -s "docs/screenshots/$f"
+          done
+          echo "::notice title=Screenshots Captured::$(ls -1 docs/screenshots/*.png | tr '\n' ' ')"
+
+      - name: Commit screenshots to current branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/screenshots/*.png
+          if ! git diff --cached --quiet; then
+            git commit -m "Add in-game MC 1.21.1 screenshots of textures, 3D area, and GUIs [skip ci]"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
+
+      - name: Upload screenshots artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ingame-screenshots-1.21.1
+          path: docs/screenshots/
+          if-no-files-found: ignore
+
+      - name: Upload client log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: client-logs
+          path: |
+            run/logs/
+            run/crash-reports/
+          if-no-files-found: ignore
+
+      - name: Surface client log excerpt on failure
+        if: failure()
+        run: |
+          if [ -f run/logs/latest.log ]; then
+            EXCERPT=$(grep -iE 'ScreenshotHarness|ERROR|FATAL|Exception|OpenGL|GLFW' run/logs/latest.log | tail -n 35 | tr '\n' ' | ' | head -c 1800)
+            echo "::error title=Client Log::$EXCERPT"
+          fi

@@ -43,6 +43,13 @@ neoForge {
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
 
+        screenshotClient {
+            client()
+            systemProperty 'simpyadditions.captureScreenshots', 'true'
+            systemProperty 'simpyadditions.screenshotDir', file('docs/screenshots').getAbsolutePath()
+            programArguments.addAll '--width', '1280', '--height', '720'
+        }
+
         server {
             server()
             programArgument '--nogui'
