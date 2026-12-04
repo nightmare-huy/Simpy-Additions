@@ -18,6 +18,7 @@ import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.server.IntegratedServer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Difficulty;
@@ -143,7 +144,10 @@ public final class ScreenshotCaptureHarness {
                             "simpy_showcase_" + System.currentTimeMillis(),
                             settings,
                             options,
-                            WorldPresets::createFlatWorldDimensions,
+                            registryAccess -> registryAccess.registryOrThrow(Registries.WORLD_PRESET)
+                                    .getHolderOrThrow(WorldPresets.FLAT)
+                                    .value()
+                                    .createWorldDimensions(),
                             mc.screen
                     );
                     advance(Stage.WAIT_WORLD);
