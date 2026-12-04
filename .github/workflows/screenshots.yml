@@ -42,6 +42,7 @@ jobs:
           mkdir -p run docs/screenshots
           cat <<'EOF' > run/options.txt
           lang:ru_ru
+          tutorialStep:none
           onboardAccessibility:false
           skipMultiplayerWarning:true
           pauseOnLostFocus:false

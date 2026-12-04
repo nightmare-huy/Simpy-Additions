@@ -9,6 +9,18 @@
 
 ---
 
+## Скриншоты из игры (Minecraft 1.21.1 NeoForge)
+
+![Обзор всех 15 блоков, 3D-зоны работы и GUI](docs/screenshots/preview_gallery.png)
+
+- [Все 15 блоков (5 тиров × 3 механизма)](docs/screenshots/01_all_machines_showcase.png)
+- [3D-визуализация рабочей зоны ускорителя роста](docs/screenshots/02_growth_area_3d_box.png)
+- [GUI ускорителя роста](docs/screenshots/03_gui_growth_accelerator.png)
+- [GUI угольного генератора](docs/screenshots/04_gui_coal_generator.png)
+- [GUI солнечной панели](docs/screenshots/05_gui_solar_panel.png)
+
+---
+
 ## Компоненты мода
 
 ### 1. Механические ускорители роста (Growth Accelerators) — 5 тиров
