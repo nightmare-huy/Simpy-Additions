@@ -21,6 +21,11 @@
 
 ![Часть 2: Металлургия, Энергоблоки и Сверхмощные кондуиты](docs/screenshots/part2_showcase_collage.png)
 
+![Часть 3: Сборочные механизмы Simpy (3 тира) и GUI 3×3](docs/screenshots/part3_assemblers_collage.png)
+
+- [Коллаж Части 3 (3 тира Сборочных механизмов + GUI 3×3)](docs/screenshots/part3_assemblers_collage.png)
+- [Все 3 Сборочных механизма в игре (активные CNC-камеры)](docs/screenshots/11_part3_assemblers.png)
+- [GUI Ультимативного сборщика (T3 • 6.0x, сборка Supreme ускорителя)](docs/screenshots/12_gui_assembler.png)
 - [Коллаж Части 2 (Обогатительная камера, Энергоблоки, Кондуиты, 3 GUI)](docs/screenshots/part2_showcase_collage.png)
 - [Стенд Части 2 в игре (блоки, трубы, Ключ Simpy и сплавы)](docs/screenshots/07_part2_showcase.png)
 - [GUI обогатительной камеры](docs/screenshots/08_gui_enrichment_chamber.png)
@@ -102,10 +107,25 @@ Multipart-модели с динамическим `VoxelShape`, BFS-маршр�
 | **Fluid** | 16,000 mB/t | 256,000 mB/t | `Integer.MAX_VALUE` mB/t |
 | **Chemical (Mekanism soft dep)** | 16,000 mB/t | 256,000 mB/t | `Integer.MAX_VALUE` mB/t |
 
+### 7. Сборочные механизмы (Simpy Assemblers) — 3 тира и строгая прогрессия (Часть 3)
+Кастомный тип рецептов **`simpyadditions:assembler`** (`ShapedRecipePattern` 3×3 + `energy_cost` + `process_time` + `required_tier`, сериализатор `AssemblerRecipeSerializer` с `MapCodec` и `StreamCodec`). Встроенная опциональная интеграция **JEI 1.21.1** (`SimpyJeiPlugin`: категории Сборщика и Обогатительной камеры, катализаторы, кликабельные области, кнопка `[+]`).
+
+| Тир | ID блока | Буфер FE | Макс. потребление | Скорость сборки |
+| :-: | :--- | :---: | :---: | :---: |
+| 1 | `basic_assembler` | 1,000,000 FE | 500 FE/t | **1.0x** |
+| 2 | `advanced_assembler` | 10,000,000 FE | 5,000 FE/t | **2.5x** |
+| 3 | `ultimate_assembler` | 100,000,000 FE | 50,000 FE/t | **6.0x** |
+
+- **На ванильном верстаке (строго БЕЗ кастомных сплавов — 7 стартовых рецептов):** `basic_coal_generator`, `basic_solar_panel`, `basic_growth_accelerator`, `ferro_flux_energy_cell` (T1 энергоблок), `enrichment_chamber`, `basic_assembler` и `simpy_wrench`.
+- **В Сборщике Тир 1 (`required_tier: 1`, `ferro_flux_alloy`, 8 рецептов):** кондуиты T1 (×8), механизмы T2 (`advanced_*`), `advanced_assembler`.
+- **В Сборщике Тир 2 (`required_tier: 2`, `void_gold_alloy`, 9 рецептов):** кондуиты T2 (×8), `void_gold_energy_cell`, механизмы T3 (`elite_*`), `ultimate_assembler`.
+- **В Сборщике Тир 3 (`required_tier: 3`, `simpyrium_alloy`, 11 рецептов):** кондуиты T3 (×8), `simpyrium_energy_cell`, механизмы T4 (`ultimate_*`) и T5 (`supreme_*`).
+- **Логика работы:** строгая проверка `assembler.getTier() >= recipe.getRequiredTier()` (при нехватке тира в GUI отображается `Нужен Тир X!`), сглаженное точное списание `energyCost / realProcessTime` FE/тик, **пауза прогресса без сброса** при нехватке энергии.
+
 ---
 
 ## Автотесты (NeoForge GameTest)
-В `SimpyAdditionsGameTests` реализованы **11 серверных `@GameTest` тестов** (6 для Части 1 + 5 для Части 2: реестры и рецепты, плавка всех 3 сплавов, 2G FE `long` + `DataComponents` + side I/O, магистраль энергокондуитов, перенос 384 предметов за тик с фильтрацией Blacklist/Whitelist и проверкой мягкой зависимости Mekanism).
+В `SimpyAdditionsGameTests` реализованы **14 серверных `@GameTest` тестов** (6 для Части 1 + 5 для Части 2 + 3 для Части 3: проверка отсутствия ванильных обходов и сплавов в стартовых крафтах, блокировка рецепта высшего тира в T1-сборщике, пауза/возобновление при нехватке FE и множитель скорости `6.0x`).
 
 ```bash
 ./gradlew runGameTestServer

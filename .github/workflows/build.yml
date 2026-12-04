@@ -45,8 +45,12 @@ jobs:
           jar tf "$JAR" | grep -q "com/simpy/simpyadditions/SimpyAdditions.class"
           jar tf "$JAR" | grep -q "assets/simpyadditions/lang/en_us.json"
           jar tf "$JAR" | grep -q "assets/simpyadditions/lang/ru_ru.json"
-          jar tf "$JAR" | grep -q "data/simpyadditions/recipe/supreme_growth_accelerator.json"
+          jar tf "$JAR" | grep -q "com/simpy/simpyadditions/compat/jei/SimpyJeiPlugin.class"
+          jar tf "$JAR" | grep -q "data/simpyadditions/recipe/basic_assembler.json"
+          jar tf "$JAR" | grep -q "data/simpyadditions/recipe/assembler/supreme_growth_accelerator.json"
+          ! jar tf "$JAR" | grep -qx "data/simpyadditions/recipe/supreme_growth_accelerator.json"
           jar tf "$JAR" | grep -q "data/simpyadditions/loot_table/blocks/supreme_growth_accelerator.json"
+          jar tf "$JAR" | grep -q "data/simpyadditions/loot_table/blocks/ultimate_assembler.json"
           ls -lh "$JAR"
 
       - name: Run NeoForge 1.21.1 headless GameTest sandbox
