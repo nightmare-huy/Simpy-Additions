@@ -1,15 +1,27 @@
 package com.simpy.simpyadditions.gametest;
 
 import com.simpy.simpyadditions.SimpyAdditions;
+import com.simpy.simpyadditions.block.BaseConduitBlock;
 import com.simpy.simpyadditions.block.CoalGeneratorBlock;
+import com.simpy.simpyadditions.block.EnrichmentChamberBlock;
 import com.simpy.simpyadditions.block.GrowthAcceleratorBlock;
 import com.simpy.simpyadditions.blockentity.CoalGeneratorBlockEntity;
+import com.simpy.simpyadditions.blockentity.ConduitBlockEntity;
+import com.simpy.simpyadditions.blockentity.EnergyCellBlockEntity;
+import com.simpy.simpyadditions.blockentity.EnrichmentChamberBlockEntity;
 import com.simpy.simpyadditions.blockentity.GrowthAcceleratorBlockEntity;
 import com.simpy.simpyadditions.blockentity.SolarPanelBlockEntity;
 import com.simpy.simpyadditions.blockentity.SolarPanelBlockEntity.SolarStatus;
+import com.simpy.simpyadditions.compat.MekanismChemicalBridge;
+import com.simpy.simpyadditions.menu.DataSyncHelper;
 import com.simpy.simpyadditions.registry.ModBlocks;
+import com.simpy.simpyadditions.registry.ModDataComponents;
+import com.simpy.simpyadditions.registry.ModItems;
+import com.simpy.simpyadditions.util.AlloyTier;
+import com.simpy.simpyadditions.util.ConduitSideMode;
 import com.simpy.simpyadditions.util.MachineTier;
 import com.simpy.simpyadditions.util.RedstoneMode;
+import com.simpy.simpyadditions.util.SideIoMode;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -23,9 +35,12 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.FarmBlock;
 import net.minecraft.world.level.block.NetherWartBlock;
+import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.energy.IEnergyStorage;
+import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 import net.neoforged.neoforge.items.IItemHandler;
@@ -292,6 +307,261 @@ public final class SimpyAdditionsGameTests {
                         "Expected 0 FE/t when blocked, got " + solarBe.getCurrentOutput());
                 helper.succeed();
             });
+        });
+    }
+
+    // =========================================================================
+    // PART 2 GAMETESTS: METALLURGY, ENERGY CELLS & SUPERCHARGED CONDUITS
+    // =========================================================================
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 40)
+    public static void allPart2RegistriesAndRecipesLoaded(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        List<String> part2Items = List.of(
+                "ferro_flux_alloy", "void_gold_alloy", "simpyrium_alloy", "simpy_wrench"
+        );
+        for (String name : part2Items) {
+            ResourceLocation id = SimpyAdditions.id(name);
+            helper.assertTrue(BuiltInRegistries.ITEM.containsKey(id), "Missing Part 2 item: " + id);
+        }
+
+        List<String> part2Blocks = List.of(
+                "enrichment_chamber",
+                "ferro_flux_energy_cell", "void_gold_energy_cell", "simpyrium_energy_cell",
+                "ferro_flux_energy_conduit", "void_gold_energy_conduit", "simpyrium_energy_conduit",
+                "ferro_flux_item_conduit", "void_gold_item_conduit", "simpyrium_item_conduit",
+                "ferro_flux_fluid_conduit", "void_gold_fluid_conduit", "simpyrium_fluid_conduit",
+                "ferro_flux_chemical_conduit", "void_gold_chemical_conduit", "simpyrium_chemical_conduit"
+        );
+        for (String name : part2Blocks) {
+            ResourceLocation id = SimpyAdditions.id(name);
+            helper.assertTrue(BuiltInRegistries.BLOCK.containsKey(id), "Missing Part 2 block: " + id);
+            helper.assertTrue(BuiltInRegistries.ITEM.containsKey(id), "Missing Part 2 block item: " + id);
+            helper.assertTrue(level.getRecipeManager().byKey(id).isPresent(), "Missing crafting recipe: " + id);
+        }
+        helper.assertTrue(level.getRecipeManager().byKey(SimpyAdditions.id("simpy_wrench")).isPresent(),
+                "Missing simpy_wrench recipe");
+
+        for (String alloy : List.of("ferro_flux_alloy", "void_gold_alloy", "simpyrium_alloy")) {
+            ResourceLocation recipeId = SimpyAdditions.id("enrichment/" + alloy);
+            helper.assertTrue(level.getRecipeManager().byKey(recipeId).isPresent(),
+                    "Missing custom enrichment recipe: " + recipeId);
+        }
+
+        // Mekanism soft-dependency check must never throw when Mekanism is absent
+        helper.assertTrue(!MekanismChemicalBridge.hasHandler(level, helper.absolutePos(new BlockPos(3, 2, 3)), Direction.UP),
+                "Soft dependency Mekanism bridge should safely return false on air");
+        helper.succeed();
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 220)
+    public static void enrichmentChamberCraftsAllThreeAlloys(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos ecRel = new BlockPos(3, 2, 3);
+        helper.setBlock(ecRel, ModBlocks.ENRICHMENT_CHAMBER.get());
+
+        EnrichmentChamberBlockEntity be = (EnrichmentChamberBlockEntity) helper.getBlockEntity(ecRel);
+        be.getEnergyStorage().setEnergy(500_000);
+
+        IItemHandler auto = level.getCapability(Capabilities.ItemHandler.BLOCK, helper.absolutePos(ecRel), Direction.UP);
+        helper.assertTrue(auto != null, "Enrichment Chamber must expose IItemHandler");
+
+        // Tier 1: 1x iron + 1x copper + 2x redstone (inserted in arbitrary order!)
+        auto.insertItem(2, new ItemStack(Items.REDSTONE, 2), false);
+        auto.insertItem(0, new ItemStack(Items.COPPER_INGOT, 1), false);
+        auto.insertItem(1, new ItemStack(Items.IRON_INGOT, 1), false);
+
+        helper.runAfterDelay(65, () -> {
+            ItemStack out1 = auto.extractItem(EnrichmentChamberBlockEntity.OUTPUT_SLOT, 64, false);
+            helper.assertTrue(out1.is(ModItems.FERRO_FLUX_ALLOY.get()) && out1.getCount() == 1,
+                    "Expected 1x ferro_flux_alloy, got " + out1);
+            helper.assertTrue(be.getEnergyStorage().getEnergyStored() == 500_000 - (60 * 200),
+                    "Expected exact 12,000 FE consumed for 60t @ 200 FE/t, left=" + be.getEnergyStorage().getEnergyStored());
+
+            // Tier 2 (4 distinct ingredients!): 1x ferro_flux + 1x gold + 1x ender_pearl + 2x glowstone_dust
+            auto.insertItem(0, out1, false);
+            auto.insertItem(1, new ItemStack(Items.GOLD_INGOT, 1), false);
+            auto.insertItem(2, new ItemStack(Items.ENDER_PEARL, 1), false);
+            auto.insertItem(3, new ItemStack(Items.GLOWSTONE_DUST, 2), false);
+
+            helper.runAfterDelay(5, () -> {
+                helper.assertTrue(helper.getBlockState(ecRel).getValue(EnrichmentChamberBlock.ACTIVE),
+                        "Enrichment Chamber should be ACTIVE while smelting Void-Gold");
+            });
+
+            helper.runAfterDelay(65, () -> {
+                ItemStack out2 = auto.extractItem(EnrichmentChamberBlockEntity.OUTPUT_SLOT, 64, false);
+                helper.assertTrue(out2.is(ModItems.VOID_GOLD_ALLOY.get()) && out2.getCount() == 1,
+                        "Expected 1x void_gold_alloy, got " + out2);
+
+                // Tier 3 (4 distinct ingredients!): 1x void_gold + 1x netherite + 1x echo_shard + 2x nether_star
+                auto.insertItem(0, out2, false);
+                auto.insertItem(1, new ItemStack(Items.NETHERITE_INGOT, 1), false);
+                auto.insertItem(2, new ItemStack(Items.ECHO_SHARD, 1), false);
+                auto.insertItem(3, new ItemStack(Items.NETHER_STAR, 2), false);
+
+                helper.runAfterDelay(65, () -> {
+                    ItemStack out3 = auto.extractItem(EnrichmentChamberBlockEntity.OUTPUT_SLOT, 64, false);
+                    helper.assertTrue(out3.is(ModItems.SIMPYRIUM_ALLOY.get()) && out3.getCount() == 1,
+                            "Expected 1x simpyrium_alloy, got " + out3);
+                    helper.succeed();
+                });
+            });
+        });
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 60)
+    public static void energyCellLongCapacitySideIoAndDataComponents(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos srcRel = new BlockPos(3, 3, 3);
+        BlockPos dstRel = new BlockPos(3, 2, 3);
+        helper.setBlock(srcRel, ModBlocks.SIMPYRIUM_ENERGY_CELL.get());
+        helper.setBlock(dstRel, ModBlocks.SIMPYRIUM_ENERGY_CELL.get());
+
+        EnergyCellBlockEntity srcBe = (EnergyCellBlockEntity) helper.getBlockEntity(srcRel);
+        EnergyCellBlockEntity dstBe = (EnergyCellBlockEntity) helper.getBlockEntity(dstRel);
+
+        // Verify 2,000,000,000L FE (2G FE) storage & 64-bit ContainerData sync without overflow!
+        long initial = 1_950_000_000L;
+        srcBe.getEnergyStorage().setEnergyLong(initial);
+        long syncedEnergy = DataSyncHelper.getLong(srcBe.getContainerData(), EnergyCellBlockEntity.DATA_ENERGY_BASE);
+        long syncedCap = DataSyncHelper.getLong(srcBe.getContainerData(), EnergyCellBlockEntity.DATA_CAPACITY_BASE);
+        helper.assertTrue(syncedEnergy == initial, "64-bit ContainerData energy mismatch: " + syncedEnergy);
+        helper.assertTrue(syncedCap == 2_000_000_000L, "Expected 2G FE capacity, got " + syncedCap);
+
+        // Verify sided capability views: UP=INPUT, DOWN=OUTPUT, NORTH=DISABLED
+        srcBe.setSideMode(Direction.NORTH, SideIoMode.DISABLED);
+        BlockPos srcAbs = helper.absolutePos(srcRel);
+        helper.assertTrue(level.getCapability(Capabilities.EnergyStorage.BLOCK, srcAbs, Direction.NORTH) == null,
+                "DISABLED side must return null capability");
+        IEnergyStorage upCap = level.getCapability(Capabilities.EnergyStorage.BLOCK, srcAbs, Direction.UP);
+        helper.assertTrue(upCap != null && upCap.canReceive() && !upCap.canExtract(),
+                "INPUT side must only receive FE");
+        IEnergyStorage downCap = level.getCapability(Capabilities.EnergyStorage.BLOCK, srcAbs, Direction.DOWN);
+        helper.assertTrue(downCap != null && downCap.canExtract() && !downCap.canReceive(),
+                "OUTPUT side must only extract FE");
+
+        // Verify DataComponents persistence on item copy
+        ItemStack savedStack = srcBe.createItemStackWithComponents();
+        Long compEnergy = savedStack.get(ModDataComponents.STORED_ENERGY.get());
+        Integer compSides = savedStack.get(ModDataComponents.SIDE_CONFIG.get());
+        helper.assertTrue(compEnergy != null && compEnergy == initial,
+                "DataComponent STORED_ENERGY mismatch: " + compEnergy);
+        helper.assertTrue(compSides != null && compSides == srcBe.packSideModes(),
+                "DataComponent SIDE_CONFIG mismatch");
+
+        // Verify 20M FE/t auto-push downward into second Simpyrium cell
+        helper.runAfterDelay(10, () -> {
+            long moved = dstBe.getEnergyStorage().getEnergyStoredLong();
+            helper.assertTrue(moved >= 100_000_000L,
+                    "Expected >= 100M FE pushed in 10 ticks at 20M FE/t, got " + moved);
+            helper.assertTrue(srcBe.getEnergyStorage().getEnergyStoredLong() + moved == initial,
+                    "Total conserved FE mismatch");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 60)
+    public static void superchargedEnergyConduitTransfersMassiveFe(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos srcRel = new BlockPos(1, 2, 3);
+        BlockPos c1Rel = new BlockPos(2, 2, 3);
+        BlockPos c2Rel = new BlockPos(3, 2, 3);
+        BlockPos c3Rel = new BlockPos(4, 2, 3);
+        BlockPos dstRel = new BlockPos(5, 2, 3);
+
+        helper.setBlock(srcRel, ModBlocks.SIMPYRIUM_ENERGY_CELL.get());
+        helper.setBlock(dstRel, ModBlocks.SIMPYRIUM_ENERGY_CELL.get());
+        helper.setBlock(c1Rel, ModBlocks.SIMPYRIUM_ENERGY_CONDUIT.get());
+        helper.setBlock(c2Rel, ModBlocks.SIMPYRIUM_ENERGY_CONDUIT.get());
+        helper.setBlock(c3Rel, ModBlocks.SIMPYRIUM_ENERGY_CONDUIT.get());
+
+        EnergyCellBlockEntity srcCell = (EnergyCellBlockEntity) helper.getBlockEntity(srcRel);
+        EnergyCellBlockEntity dstCell = (EnergyCellBlockEntity) helper.getBlockEntity(dstRel);
+        srcCell.setSideMode(Direction.EAST, SideIoMode.OUTPUT);
+        dstCell.setSideMode(Direction.WEST, SideIoMode.INPUT);
+        srcCell.getEnergyStorage().setEnergyLong(500_000_000L);
+
+        BaseConduitBlock cb = ModBlocks.SIMPYRIUM_ENERGY_CONDUIT.get();
+        cb.refreshConnections(level, helper.absolutePos(c1Rel));
+        cb.refreshConnections(level, helper.absolutePos(c2Rel));
+        cb.refreshConnections(level, helper.absolutePos(c3Rel));
+        cb.toggleExtractMode(level, helper.absolutePos(c1Rel), helper.getBlockState(c1Rel), Direction.WEST, null);
+
+        helper.assertTrue(helper.getBlockState(c1Rel).getValue(BaseConduitBlock.WEST) == ConduitSideMode.EXTRACT,
+                "Conduit WEST arm should be EXTRACT");
+        helper.assertTrue(helper.getBlockState(c2Rel).getValue(BaseConduitBlock.WEST) == ConduitSideMode.CONNECT,
+                "Middle conduit should CONNECT to neighbor conduit");
+        helper.assertTrue(helper.getBlockState(c3Rel).getValue(BaseConduitBlock.EAST) == ConduitSideMode.INSERT,
+                "Destination conduit EAST arm should be INSERT");
+
+        helper.runAfterDelay(10, () -> {
+            long received = dstCell.getEnergyStorage().getEnergyStoredLong();
+            helper.assertTrue(received >= 100_000_000L,
+                    "Expected massive FE transfer across Simpyrium Energy Conduit chain, got " + received);
+            helper.assertTrue(AlloyTier.SIMPYRIUM.getEnergyConduitRate() == Integer.MAX_VALUE,
+                    "Simpyrium Energy Conduit rate must be Integer.MAX_VALUE");
+            helper.assertTrue(AlloyTier.SIMPYRIUM.getFluidConduitRate() == Integer.MAX_VALUE,
+                    "Simpyrium Fluid Conduit rate must be Integer.MAX_VALUE");
+            helper.assertTrue(AlloyTier.SIMPYRIUM.getChemicalConduitRate() == Integer.MAX_VALUE,
+                    "Simpyrium Chemical Conduit rate must be Integer.MAX_VALUE");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 60)
+    public static void itemConduitSuperchargedBatchAndFilter(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos srcRel = new BlockPos(1, 2, 3);
+        BlockPos pipeRel = new BlockPos(2, 2, 3);
+        BlockPos dstRel = new BlockPos(3, 2, 3);
+
+        helper.setBlock(srcRel, Blocks.CHEST);
+        helper.setBlock(dstRel, Blocks.CHEST);
+        helper.setBlock(pipeRel, ModBlocks.SIMPYRIUM_ITEM_CONDUIT.get());
+
+        ChestBlockEntity srcChest = (ChestBlockEntity) helper.getBlockEntity(srcRel);
+        ChestBlockEntity dstChest = (ChestBlockEntity) helper.getBlockEntity(dstRel);
+
+        // Load 6 full stacks of iron ingots (384 items) + 2 stacks of cobblestone (128 items)
+        for (int i = 0; i < 6; i++) {
+            srcChest.setItem(i, new ItemStack(Items.IRON_INGOT, 64));
+        }
+        srcChest.setItem(6, new ItemStack(Items.COBBLESTONE, 64));
+        srcChest.setItem(7, new ItemStack(Items.COBBLESTONE, 64));
+
+        BaseConduitBlock cb = ModBlocks.SIMPYRIUM_ITEM_CONDUIT.get();
+        BlockPos pipeAbs = helper.absolutePos(pipeRel);
+        cb.refreshConnections(level, pipeAbs);
+        cb.toggleExtractMode(level, pipeAbs, helper.getBlockState(pipeRel), Direction.WEST, null);
+
+        // Blacklist cobblestone in 9-slot ghost filter!
+        ConduitBlockEntity pipeBe = (ConduitBlockEntity) helper.getBlockEntity(pipeRel);
+        pipeBe.setWhitelist(Direction.WEST, false);
+        pipeBe.setFilterSlot(Direction.WEST, 0, new ItemStack(Items.COBBLESTONE));
+
+        // Verify fluid bucket filter matching works cleanly too
+        pipeBe.setFilterSlot(Direction.EAST, 0, new ItemStack(Items.WATER_BUCKET));
+        pipeBe.setWhitelist(Direction.EAST, true);
+        helper.assertTrue(pipeBe.matchesFluidFilter(Direction.EAST, new FluidStack(Fluids.WATER, 1000)),
+                "Whitelist water filter should accept water");
+        helper.assertTrue(!pipeBe.matchesFluidFilter(Direction.EAST, new FluidStack(Fluids.LAVA, 1000)),
+                "Whitelist water filter should reject lava");
+
+        // After just 2 ticks, Tier 3 (1024 items/tick!) must have moved ALL 384 iron ingots and ZERO cobblestone!
+        helper.runAfterDelay(2, () -> {
+            int dstIron = 0;
+            int dstCobble = 0;
+            for (int i = 0; i < dstChest.getContainerSize(); i++) {
+                ItemStack s = dstChest.getItem(i);
+                if (s.is(Items.IRON_INGOT)) dstIron += s.getCount();
+                if (s.is(Items.COBBLESTONE)) dstCobble += s.getCount();
+            }
+            helper.assertTrue(dstIron == 384,
+                    "Expected ALL 384 iron ingots moved immediately at 1024 items/tick, got " + dstIron);
+            helper.assertTrue(dstCobble == 0,
+                    "Expected blacklisted cobblestone to stay in source chest, got " + dstCobble);
+            helper.succeed();
         });
     }
 }

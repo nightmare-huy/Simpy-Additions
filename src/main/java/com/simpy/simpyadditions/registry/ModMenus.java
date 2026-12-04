@@ -2,6 +2,9 @@ package com.simpy.simpyadditions.registry;
 
 import com.simpy.simpyadditions.SimpyAdditions;
 import com.simpy.simpyadditions.menu.CoalGeneratorMenu;
+import com.simpy.simpyadditions.menu.ConduitFilterMenu;
+import com.simpy.simpyadditions.menu.EnergyCellMenu;
+import com.simpy.simpyadditions.menu.EnrichmentChamberMenu;
 import com.simpy.simpyadditions.menu.GrowthAcceleratorMenu;
 import com.simpy.simpyadditions.menu.SolarPanelMenu;
 import net.minecraft.core.registries.Registries;
@@ -23,6 +26,15 @@ public final class ModMenus {
 
     public static final DeferredHolder<MenuType<?>, MenuType<SolarPanelMenu>> SOLAR_PANEL =
             MENUS.register("solar_panel", () -> IMenuTypeExtension.create(SolarPanelMenu::new));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<EnrichmentChamberMenu>> ENRICHMENT_CHAMBER =
+            MENUS.register("enrichment_chamber", () -> IMenuTypeExtension.create(EnrichmentChamberMenu::new));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<EnergyCellMenu>> ENERGY_CELL =
+            MENUS.register("energy_cell", () -> IMenuTypeExtension.create(EnergyCellMenu::new));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<ConduitFilterMenu>> CONDUIT_FILTER =
+            MENUS.register("conduit_filter", () -> IMenuTypeExtension.create(ConduitFilterMenu::new));
 
     private ModMenus() {
     }

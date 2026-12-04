@@ -1,10 +1,17 @@
 package com.simpy.simpyadditions.registry;
 
 import com.simpy.simpyadditions.SimpyAdditions;
+import com.simpy.simpyadditions.block.BaseConduitBlock;
 import com.simpy.simpyadditions.block.CoalGeneratorBlock;
+import com.simpy.simpyadditions.block.EnergyCellBlock;
+import com.simpy.simpyadditions.block.EnrichmentChamberBlock;
 import com.simpy.simpyadditions.block.GrowthAcceleratorBlock;
 import com.simpy.simpyadditions.block.SolarPanelBlock;
+import com.simpy.simpyadditions.item.EnergyCellBlockItem;
+import com.simpy.simpyadditions.util.AlloyTier;
+import com.simpy.simpyadditions.util.ConduitType;
 import com.simpy.simpyadditions.util.MachineTier;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -17,6 +24,10 @@ import java.util.function.Supplier;
 
 public final class ModBlocks {
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(SimpyAdditions.MOD_ID);
+
+    // =========================================================================
+    // PART 1: TIERED MACHINES (15 Blocks)
+    // =========================================================================
 
     // --- Mechanical Growth Accelerators (5 Tiers) ---
     public static final DeferredBlock<GrowthAcceleratorBlock> BASIC_GROWTH_ACCELERATOR =
@@ -54,6 +65,61 @@ public final class ModBlocks {
     public static final DeferredBlock<SolarPanelBlock> SUPREME_SOLAR_PANEL =
             registerSolarPanel("supreme_solar_panel", MachineTier.SUPREME);
 
+    // =========================================================================
+    // PART 2: METALLURGY, ENERGY CELLS & SUPERCHARGED CONDUITS (16 Blocks)
+    // =========================================================================
+
+    // --- Enrichment Chamber ---
+    public static final DeferredBlock<EnrichmentChamberBlock> ENRICHMENT_CHAMBER =
+            registerWithItem("enrichment_chamber", () -> new EnrichmentChamberBlock(
+                    BlockBehaviour.Properties.of()
+                            .mapColor(MapColor.METAL)
+                            .strength(4.0f, 8.0f)
+                            .sound(SoundType.METAL)
+                            .requiresCorrectToolForDrops()
+                            .lightLevel(state -> state.getValue(EnrichmentChamberBlock.ACTIVE) ? 10 : 0)
+            ));
+
+    // --- Energy Storage Cells (3 Tiers, retain FE via DataComponents) ---
+    public static final DeferredBlock<EnergyCellBlock> FERRO_FLUX_ENERGY_CELL =
+            registerEnergyCell("ferro_flux_energy_cell", AlloyTier.FERRO_FLUX);
+    public static final DeferredBlock<EnergyCellBlock> VOID_GOLD_ENERGY_CELL =
+            registerEnergyCell("void_gold_energy_cell", AlloyTier.VOID_GOLD);
+    public static final DeferredBlock<EnergyCellBlock> SIMPYRIUM_ENERGY_CELL =
+            registerEnergyCell("simpyrium_energy_cell", AlloyTier.SIMPYRIUM);
+
+    // --- Supercharged Energy Conduits (3 Tiers) ---
+    public static final DeferredBlock<BaseConduitBlock> FERRO_FLUX_ENERGY_CONDUIT =
+            registerConduit("ferro_flux_energy_conduit", ConduitType.ENERGY, AlloyTier.FERRO_FLUX);
+    public static final DeferredBlock<BaseConduitBlock> VOID_GOLD_ENERGY_CONDUIT =
+            registerConduit("void_gold_energy_conduit", ConduitType.ENERGY, AlloyTier.VOID_GOLD);
+    public static final DeferredBlock<BaseConduitBlock> SIMPYRIUM_ENERGY_CONDUIT =
+            registerConduit("simpyrium_energy_conduit", ConduitType.ENERGY, AlloyTier.SIMPYRIUM);
+
+    // --- Supercharged Item Conduits (3 Tiers) ---
+    public static final DeferredBlock<BaseConduitBlock> FERRO_FLUX_ITEM_CONDUIT =
+            registerConduit("ferro_flux_item_conduit", ConduitType.ITEM, AlloyTier.FERRO_FLUX);
+    public static final DeferredBlock<BaseConduitBlock> VOID_GOLD_ITEM_CONDUIT =
+            registerConduit("void_gold_item_conduit", ConduitType.ITEM, AlloyTier.VOID_GOLD);
+    public static final DeferredBlock<BaseConduitBlock> SIMPYRIUM_ITEM_CONDUIT =
+            registerConduit("simpyrium_item_conduit", ConduitType.ITEM, AlloyTier.SIMPYRIUM);
+
+    // --- Supercharged Fluid Conduits (3 Tiers) ---
+    public static final DeferredBlock<BaseConduitBlock> FERRO_FLUX_FLUID_CONDUIT =
+            registerConduit("ferro_flux_fluid_conduit", ConduitType.FLUID, AlloyTier.FERRO_FLUX);
+    public static final DeferredBlock<BaseConduitBlock> VOID_GOLD_FLUID_CONDUIT =
+            registerConduit("void_gold_fluid_conduit", ConduitType.FLUID, AlloyTier.VOID_GOLD);
+    public static final DeferredBlock<BaseConduitBlock> SIMPYRIUM_FLUID_CONDUIT =
+            registerConduit("simpyrium_fluid_conduit", ConduitType.FLUID, AlloyTier.SIMPYRIUM);
+
+    // --- Supercharged Chemical / Gas Conduits (Mekanism Soft Dependency, 3 Tiers) ---
+    public static final DeferredBlock<BaseConduitBlock> FERRO_FLUX_CHEMICAL_CONDUIT =
+            registerConduit("ferro_flux_chemical_conduit", ConduitType.CHEMICAL, AlloyTier.FERRO_FLUX);
+    public static final DeferredBlock<BaseConduitBlock> VOID_GOLD_CHEMICAL_CONDUIT =
+            registerConduit("void_gold_chemical_conduit", ConduitType.CHEMICAL, AlloyTier.VOID_GOLD);
+    public static final DeferredBlock<BaseConduitBlock> SIMPYRIUM_CHEMICAL_CONDUIT =
+            registerConduit("simpyrium_chemical_conduit", ConduitType.CHEMICAL, AlloyTier.SIMPYRIUM);
+
     private ModBlocks() {
     }
 
@@ -76,6 +142,37 @@ public final class ModBlocks {
     private static DeferredBlock<SolarPanelBlock> registerSolarPanel(String name, MachineTier tier) {
         return registerWithItem(name, () -> new SolarPanelBlock(
                 machineProperties(tier).noOcclusion(),
+                tier
+        ));
+    }
+
+    private static DeferredBlock<EnergyCellBlock> registerEnergyCell(String name, AlloyTier tier) {
+        DeferredBlock<EnergyCellBlock> block = BLOCKS.register(name, () -> new EnergyCellBlock(
+                BlockBehaviour.Properties.of()
+                        .mapColor(MapColor.METAL)
+                        .strength(4.0f + tier.getLevel() * 1.5f, 10.0f + tier.getLevel() * 4.0f)
+                        .sound(SoundType.METAL)
+                        .requiresCorrectToolForDrops(),
+                tier
+        ));
+        ModItems.ITEMS.register(name, () -> new EnergyCellBlockItem(
+                block.get(),
+                tier == AlloyTier.SIMPYRIUM
+                        ? new Item.Properties().stacksTo(1).fireResistant()
+                        : new Item.Properties().stacksTo(1)
+        ));
+        return block;
+    }
+
+    private static DeferredBlock<BaseConduitBlock> registerConduit(String name, ConduitType type, AlloyTier tier) {
+        return registerWithItem(name, () -> new BaseConduitBlock(
+                BlockBehaviour.Properties.of()
+                        .mapColor(MapColor.METAL)
+                        .strength(1.5f + tier.getLevel() * 0.5f, 6.0f)
+                        .sound(SoundType.METAL)
+                        .noOcclusion()
+                        .requiresCorrectToolForDrops(),
+                type,
                 tier
         ));
     }

@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "AGA",
+    "RCR",
+    "AGA"
+  ],
+  "key": {
+    "A": {
+      "item": "simpyadditions:void_gold_alloy"
+    },
+    "G": {
+      "item": "minecraft:gold_block"
+    },
+    "R": {
+      "item": "minecraft:redstone_block"
+    },
+    "C": {
+      "item": "simpyadditions:ferro_flux_energy_cell"
+    }
+  },
+  "result": {
+    "id": "simpyadditions:void_gold_energy_cell",
+    "count": 1
+  }
+}

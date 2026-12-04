@@ -1,6 +1,33 @@
 {
   "itemGroup.simpyadditions": "Simpy Additions",
 
+  "item.simpyadditions.ferro_flux_alloy": "Ферро-флюсовый сплав",
+  "item.simpyadditions.void_gold_alloy": "Войд-золотой сплав",
+  "item.simpyadditions.simpyrium_alloy": "Симпириум",
+  "item.simpyadditions.simpy_wrench": "Ключ Simpy",
+
+  "block.simpyadditions.enrichment_chamber": "Обогатительная камера",
+
+  "block.simpyadditions.ferro_flux_energy_cell": "Ферро-флюсовый энергоблок",
+  "block.simpyadditions.void_gold_energy_cell": "Войд-золотой энергоблок",
+  "block.simpyadditions.simpyrium_energy_cell": "Симпириумовый энергоблок",
+
+  "block.simpyadditions.ferro_flux_energy_conduit": "Ферро-флюсовый энергокондуит",
+  "block.simpyadditions.void_gold_energy_conduit": "Войд-золотой энергокондуит",
+  "block.simpyadditions.simpyrium_energy_conduit": "Симпириумовый энергокондуит",
+
+  "block.simpyadditions.ferro_flux_item_conduit": "Ферро-флюсовый предметный кондуит",
+  "block.simpyadditions.void_gold_item_conduit": "Войд-золотой предметный кондуит",
+  "block.simpyadditions.simpyrium_item_conduit": "Симпириумовый предметный кондуит",
+
+  "block.simpyadditions.ferro_flux_fluid_conduit": "Ферро-флюсовый жидкостный кондуит",
+  "block.simpyadditions.void_gold_fluid_conduit": "Войд-золотой жидкостный кондуит",
+  "block.simpyadditions.simpyrium_fluid_conduit": "Симпириумовый жидкостный кондуит",
+
+  "block.simpyadditions.ferro_flux_chemical_conduit": "Ферро-флюсовый химический кондуит",
+  "block.simpyadditions.void_gold_chemical_conduit": "Войд-золотой химический кондуит",
+  "block.simpyadditions.simpyrium_chemical_conduit": "Симпириумовый химический кондуит",
+
   "block.simpyadditions.basic_growth_accelerator": "Базовый ускоритель роста",
   "block.simpyadditions.advanced_growth_accelerator": "Продвинутый ускоритель роста",
   "block.simpyadditions.elite_growth_accelerator": "Элитный ускоритель роста",
@@ -31,6 +58,7 @@
   "gui.simpyadditions.output_label": "Выход:",
   "gui.simpyadditions.efficiency_label": "КПД:",
   "gui.simpyadditions.fuel_label": "Топливо",
+  "gui.simpyadditions.energy_tooltip": "%s / %s FE",
 
   "gui.simpyadditions.solar.status.active": "Солнце активно",
   "gui.simpyadditions.solar.status.blocked": "Перекрыто",
@@ -39,9 +67,64 @@
   "gui.simpyadditions.solar.status.no_skylight": "Нет неба",
   "gui.simpyadditions.solar.output": "+%s FE/t",
 
+  "gui.simpyadditions.enrichment.inputs": "Вход",
+  "gui.simpyadditions.enrichment.output": "Выход",
+  "gui.simpyadditions.enrichment.working": "Плавка...",
+  "gui.simpyadditions.enrichment.idle": "Ожидание",
+
+  "gui.simpyadditions.cell.stored_label": "Заряд:",
+  "gui.simpyadditions.cell.io_rate_label": "Передача:",
+  "gui.simpyadditions.cell.sides_header": "Стороны",
+  "gui.simpyadditions.cell.click_cycle": "Клик: сменить режим",
+  "gui.simpyadditions.side_mode.input": "Режим: Вход",
+  "gui.simpyadditions.side_mode.output": "Режим: Выход",
+  "gui.simpyadditions.side_mode.disabled": "Режим: Отключено",
+
+  "gui.simpyadditions.side.up": "Верх",
+  "gui.simpyadditions.side.down": "Низ",
+  "gui.simpyadditions.side.front": "Перед",
+  "gui.simpyadditions.side.back": "Зад",
+  "gui.simpyadditions.side.left": "Лево",
+  "gui.simpyadditions.side.right": "Право",
+
+  "gui.simpyadditions.dir.north": "Север",
+  "gui.simpyadditions.dir.south": "Юг",
+  "gui.simpyadditions.dir.east": "Восток",
+  "gui.simpyadditions.dir.west": "Запад",
+  "gui.simpyadditions.dir.up": "Верх",
+  "gui.simpyadditions.dir.down": "Низ",
+
+  "gui.simpyadditions.filter.subtitle": "Фильтр извлечения — %s",
+  "gui.simpyadditions.filter.blacklist": "Чёрный список",
+  "gui.simpyadditions.filter.whitelist": "Белый список",
+  "gui.simpyadditions.filter.clear": "Сброс",
+
+  "message.simpyadditions.conduit.mode_extract": "Кондуит (%s): ИЗВЛЕЧЕНИЕ (ПКМ — фильтр)",
+  "message.simpyadditions.conduit.mode_insert": "Кондуит (%s): ВВОД",
+  "message.simpyadditions.conduit.no_endpoint": "С этой стороны нет подходящего блока",
+
   "tooltip.simpyadditions.tier": "Тир %s",
+  "tooltip.simpyadditions.alloy_tier": "Сплав тира %s",
+  "tooltip.simpyadditions.alloy.ferro_flux": "Проводящий сплав железа, меди и редстоуна",
+  "tooltip.simpyadditions.alloy.void_gold": "Эндер-золотой сплав для тяжёлой логистики",
+  "tooltip.simpyadditions.alloy.simpyrium": "Эндгейм-сплав незерита, эха и звезды Незера",
+  "tooltip.simpyadditions.wrench.conduit": "ПКМ по трубе: переключить ИЗВЛЕЧЕНИЕ / ВВОД",
+  "tooltip.simpyadditions.wrench.cell": "Shift + ПКМ по энергоблоку: снять с сохранением FE",
+
   "tooltip.simpyadditions.buffer": "Буфер: %s FE",
+  "tooltip.simpyadditions.consumption": "Потребление: %s FE/t",
   "tooltip.simpyadditions.generation": "Выработка: %s FE/t",
+  "tooltip.simpyadditions.enrichment.time": "Время операции: 60 тиков (3.0 сек)",
+
+  "tooltip.simpyadditions.cell.stored": "Энергия: %s / %s FE (%s%%)",
+  "tooltip.simpyadditions.cell.transfer": "Передача: %s FE/t",
+  "tooltip.simpyadditions.cell.retains": "Сохраняет FE и стороны при разрушении",
+
+  "tooltip.simpyadditions.conduit.rate": "Поток: %s",
+  "tooltip.simpyadditions.conduit.item_rate": "Скорость: %s шт. / %s тик(ов)",
+  "tooltip.simpyadditions.conduit.mekanism": "Поддержка химикатов Mekanism (soft dep)",
+  "tooltip.simpyadditions.conduit.hint": "Shift+ПКМ / Ключ: извлечение | ПКМ: фильтр",
+
   "tooltip.simpyadditions.accelerator.area": "Макс. радиус: %s (%sx%s, Y: -1..+2)",
   "tooltip.simpyadditions.accelerator.interval": "Интервал: %s тиков (%s сек)",
   "tooltip.simpyadditions.accelerator.usage": "Макс. потребление: %s FE/t",

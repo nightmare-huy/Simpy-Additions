@@ -1,0 +1,6 @@
+{
+  "parent": "simpyadditions:block/conduit_arm_base",
+  "textures": {
+    "pipe": "simpyadditions:block/conduit_ferro_flux_energy"
+  }
+}

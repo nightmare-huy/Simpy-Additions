@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "AAA",
+    "GCG",
+    "AAA"
+  ],
+  "key": {
+    "A": {
+      "item": "simpyadditions:ferro_flux_alloy"
+    },
+    "G": {
+      "item": "minecraft:glass"
+    },
+    "C": {
+      "item": "minecraft:bucket"
+    }
+  },
+  "result": {
+    "id": "simpyadditions:ferro_flux_fluid_conduit",
+    "count": 8
+  }
+}

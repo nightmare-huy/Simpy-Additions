@@ -2,6 +2,9 @@ package com.simpy.simpyadditions.client;
 
 import com.simpy.simpyadditions.SimpyAdditions;
 import com.simpy.simpyadditions.client.screen.CoalGeneratorScreen;
+import com.simpy.simpyadditions.client.screen.ConduitFilterScreen;
+import com.simpy.simpyadditions.client.screen.EnergyCellScreen;
+import com.simpy.simpyadditions.client.screen.EnrichmentChamberScreen;
 import com.simpy.simpyadditions.client.screen.GrowthAcceleratorScreen;
 import com.simpy.simpyadditions.client.screen.SolarPanelScreen;
 import com.simpy.simpyadditions.registry.ModMenus;
@@ -23,5 +26,8 @@ public final class SimpyAdditionsClient {
         event.register(ModMenus.GROWTH_ACCELERATOR.get(), GrowthAcceleratorScreen::new);
         event.register(ModMenus.COAL_GENERATOR.get(), CoalGeneratorScreen::new);
         event.register(ModMenus.SOLAR_PANEL.get(), SolarPanelScreen::new);
+        event.register(ModMenus.ENRICHMENT_CHAMBER.get(), EnrichmentChamberScreen::new);
+        event.register(ModMenus.ENERGY_CELL.get(), EnergyCellScreen::new);
+        event.register(ModMenus.CONDUIT_FILTER.get(), ConduitFilterScreen::new);
     }
 }

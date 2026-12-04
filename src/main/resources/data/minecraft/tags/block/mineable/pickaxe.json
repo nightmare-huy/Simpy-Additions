@@ -15,6 +15,22 @@
     "simpyadditions:ultimate_solar_panel",
     "simpyadditions:supreme_growth_accelerator",
     "simpyadditions:supreme_coal_generator",
-    "simpyadditions:supreme_solar_panel"
+    "simpyadditions:supreme_solar_panel",
+    "simpyadditions:enrichment_chamber",
+    "simpyadditions:ferro_flux_energy_cell",
+    "simpyadditions:void_gold_energy_cell",
+    "simpyadditions:simpyrium_energy_cell",
+    "simpyadditions:ferro_flux_energy_conduit",
+    "simpyadditions:ferro_flux_item_conduit",
+    "simpyadditions:ferro_flux_fluid_conduit",
+    "simpyadditions:ferro_flux_chemical_conduit",
+    "simpyadditions:void_gold_energy_conduit",
+    "simpyadditions:void_gold_item_conduit",
+    "simpyadditions:void_gold_fluid_conduit",
+    "simpyadditions:void_gold_chemical_conduit",
+    "simpyadditions:simpyrium_energy_conduit",
+    "simpyadditions:simpyrium_item_conduit",
+    "simpyadditions:simpyrium_fluid_conduit",
+    "simpyadditions:simpyrium_chemical_conduit"
   ]
 }

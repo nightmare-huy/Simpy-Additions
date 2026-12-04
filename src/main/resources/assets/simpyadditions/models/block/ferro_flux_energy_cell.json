@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "simpyadditions:block/ferro_flux_energy_cell_top",
+    "front": "simpyadditions:block/ferro_flux_energy_cell_front",
+    "side": "simpyadditions:block/ferro_flux_energy_cell_side"
+  }
+}

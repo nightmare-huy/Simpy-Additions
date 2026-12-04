@@ -7,7 +7,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
  * Registers all NeoForge 1.21.1 {@code CustomPacketPayload} channels for Simpy Additions.
  */
 public final class ModNetworking {
-    private static final String PROTOCOL_VERSION = "1";
+    private static final String PROTOCOL_VERSION = "2";
 
     private ModNetworking() {
     }
@@ -29,6 +29,16 @@ public final class ModNetworking {
                 ToggleAreaRenderPayload.TYPE,
                 ToggleAreaRenderPayload.STREAM_CODEC,
                 ToggleAreaRenderPayload::handle
+        );
+        registrar.playToServer(
+                CycleCellSidePayload.TYPE,
+                CycleCellSidePayload.STREAM_CODEC,
+                CycleCellSidePayload::handle
+        );
+        registrar.playToServer(
+                ConduitFilterPayload.TYPE,
+                ConduitFilterPayload.STREAM_CODEC,
+                ConduitFilterPayload::handle
         );
     }
 }

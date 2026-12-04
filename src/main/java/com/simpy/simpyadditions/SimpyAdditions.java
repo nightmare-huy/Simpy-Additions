@@ -5,8 +5,11 @@ import com.simpy.simpyadditions.network.ModNetworking;
 import com.simpy.simpyadditions.registry.ModBlockEntities;
 import com.simpy.simpyadditions.registry.ModBlocks;
 import com.simpy.simpyadditions.registry.ModCreativeTabs;
+import com.simpy.simpyadditions.registry.ModDataComponents;
 import com.simpy.simpyadditions.registry.ModItems;
 import com.simpy.simpyadditions.registry.ModMenus;
+import com.simpy.simpyadditions.registry.ModRecipes;
+import com.simpy.simpyadditions.util.ConduitType;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.bus.api.IEventBus;
@@ -25,9 +28,11 @@ public class SimpyAdditions {
     public static final Logger LOGGER = LogUtils.getLogger();
 
     public SimpyAdditions(IEventBus modEventBus, ModContainer modContainer) {
+        ModDataComponents.register(modEventBus);
         ModBlocks.register(modEventBus);
         ModItems.register(modEventBus);
         ModBlockEntities.register(modEventBus);
+        ModRecipes.register(modEventBus);
         ModMenus.register(modEventBus);
         ModCreativeTabs.register(modEventBus);
 
@@ -38,7 +43,7 @@ public class SimpyAdditions {
     }
 
     /**
-     * Registers NeoForge Energy and Item capabilities for all machines.
+     * Registers NeoForge Energy and Item capabilities for all machines, Energy Cells, and Conduits.
      */
     private void registerCapabilities(RegisterCapabilitiesEvent event) {
         // Growth Accelerator: accepts FE from any side
@@ -65,6 +70,32 @@ public class SimpyAdditions {
                 Capabilities.EnergyStorage.BLOCK,
                 ModBlockEntities.SOLAR_PANEL.get(),
                 (be, side) -> side == Direction.UP ? null : be.getEnergyStorage()
+        );
+
+        // Enrichment Chamber: accepts FE from any side; automation ItemHandler inserts into 0..3 and extracts from 4
+        event.registerBlockEntity(
+                Capabilities.EnergyStorage.BLOCK,
+                ModBlockEntities.ENRICHMENT_CHAMBER.get(),
+                (be, side) -> be.getEnergyStorage()
+        );
+        event.registerBlockEntity(
+                Capabilities.ItemHandler.BLOCK,
+                ModBlockEntities.ENRICHMENT_CHAMBER.get(),
+                (be, side) -> be.getAutomationHandler()
+        );
+
+        // Energy Storage Cells: 64-bit long-backed sided IEnergyStorage honoring INPUT / OUTPUT / DISABLED
+        event.registerBlockEntity(
+                Capabilities.EnergyStorage.BLOCK,
+                ModBlockEntities.ENERGY_CELL.get(),
+                (be, side) -> be.getEnergyCapability(side)
+        );
+
+        // Energy Conduits: direct-routing receiver proxy so auto-pushing generators feed straight into networks
+        event.registerBlockEntity(
+                Capabilities.EnergyStorage.BLOCK,
+                ModBlockEntities.CONDUIT.get(),
+                (be, side) -> be.getConduitType() == ConduitType.ENERGY ? be.getEnergyReceiverProxy(side) : null
         );
     }
 

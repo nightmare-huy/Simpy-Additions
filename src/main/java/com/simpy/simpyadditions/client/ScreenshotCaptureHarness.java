@@ -2,15 +2,27 @@ package com.simpy.simpyadditions.client;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import com.simpy.simpyadditions.SimpyAdditions;
+import com.simpy.simpyadditions.block.BaseConduitBlock;
 import com.simpy.simpyadditions.block.CoalGeneratorBlock;
+import com.simpy.simpyadditions.block.EnergyCellBlock;
+import com.simpy.simpyadditions.block.EnrichmentChamberBlock;
 import com.simpy.simpyadditions.block.GrowthAcceleratorBlock;
 import com.simpy.simpyadditions.blockentity.CoalGeneratorBlockEntity;
+import com.simpy.simpyadditions.blockentity.ConduitBlockEntity;
+import com.simpy.simpyadditions.blockentity.EnergyCellBlockEntity;
+import com.simpy.simpyadditions.blockentity.EnrichmentChamberBlockEntity;
 import com.simpy.simpyadditions.blockentity.GrowthAcceleratorBlockEntity;
 import com.simpy.simpyadditions.blockentity.SolarPanelBlockEntity;
 import com.simpy.simpyadditions.client.screen.CoalGeneratorScreen;
+import com.simpy.simpyadditions.client.screen.ConduitFilterScreen;
+import com.simpy.simpyadditions.client.screen.EnergyCellScreen;
+import com.simpy.simpyadditions.client.screen.EnrichmentChamberScreen;
 import com.simpy.simpyadditions.client.screen.GrowthAcceleratorScreen;
 import com.simpy.simpyadditions.client.screen.SolarPanelScreen;
 import com.simpy.simpyadditions.registry.ModBlocks;
+import com.simpy.simpyadditions.registry.ModItems;
+import com.simpy.simpyadditions.util.SideIoMode;
+import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.AccessibilityOnboardingScreen;
@@ -70,6 +82,14 @@ public final class ScreenshotCaptureHarness {
         WAIT_COAL_GUI,
         OPEN_SOLAR_GUI,
         WAIT_SOLAR_GUI,
+        POSITION_PART2_SHOT,
+        WAIT_PART2_SHOT,
+        OPEN_ENRICHMENT_GUI,
+        WAIT_ENRICHMENT_GUI,
+        OPEN_CELL_GUI,
+        WAIT_CELL_GUI,
+        OPEN_FILTER_GUI,
+        WAIT_FILTER_GUI,
         DONE
     }
 
@@ -82,6 +102,9 @@ public final class ScreenshotCaptureHarness {
     private static final BlockPos FARM_ACC_POS = new BlockPos(10, BASE_Y + 1, 0);
     private static final BlockPos COAL_GUI_POS = new BlockPos(0, BASE_Y + 1, 0);
     private static final BlockPos SOLAR_GUI_POS = new BlockPos(2, BASE_Y + 1, 3);
+    private static final BlockPos PART2_EC_POS = new BlockPos(-3, BASE_Y + 1, -11);
+    private static final BlockPos PART2_CELL_POS = new BlockPos(3, BASE_Y + 1, -11);
+    private static final BlockPos PART2_PIPE_POS = new BlockPos(-2, BASE_Y + 1, -9);
 
     private static double camX, camY, camZ;
     private static float camYaw, camPitch;
@@ -273,7 +296,118 @@ public final class ScreenshotCaptureHarness {
             case WAIT_SOLAR_GUI -> {
                 if (mc.screen instanceof SolarPanelScreen && framesInStage >= 10) {
                     saveScreenshot(mc, "05_gui_solar_panel.png");
-                    SimpyAdditions.LOGGER.info("[ScreenshotHarness] All 5 screenshots captured cleanly! Stopping client.");
+                    mc.setScreen(null);
+                    advance(Stage.POSITION_PART2_SHOT);
+                }
+            }
+            case POSITION_PART2_SHOT -> {
+                IntegratedServer server = mc.getSingleplayerServer();
+                if (server == null) {
+                    return;
+                }
+                mc.options.hideGui = false;
+                setCameraTarget(mc, server, 0.2, BASE_Y + 4.3, -4.4, 0.0, BASE_Y + 1.35, -10.5);
+                server.execute(() -> {
+                    ServerPlayer sp = getSinglePlayer(server);
+                    if (sp != null) {
+                        sp.getInventory().setItem(0, new ItemStack(ModItems.SIMPY_WRENCH.get()));
+                        sp.getInventory().setItem(1, new ItemStack(ModItems.FERRO_FLUX_ALLOY.get(), 16));
+                        sp.getInventory().setItem(2, new ItemStack(ModItems.VOID_GOLD_ALLOY.get(), 8));
+                        sp.getInventory().setItem(3, new ItemStack(ModItems.SIMPYRIUM_ALLOY.get(), 4));
+                        sp.getInventory().selected = 0;
+                    }
+                });
+                advance(Stage.WAIT_PART2_SHOT);
+            }
+            case WAIT_PART2_SHOT -> {
+                if (framesInStage >= 18) {
+                    mc.options.hideGui = false;
+                    saveScreenshot(mc, "07_part2_showcase.png");
+                    advance(Stage.OPEN_ENRICHMENT_GUI);
+                }
+            }
+            case OPEN_ENRICHMENT_GUI -> {
+                IntegratedServer server = mc.getSingleplayerServer();
+                if (server == null) {
+                    return;
+                }
+                server.execute(() -> {
+                    ServerPlayer sp = getSinglePlayer(server);
+                    ServerLevel level = server.getLevel(Level.OVERWORLD);
+                    if (sp != null && level != null && level.getBlockEntity(PART2_EC_POS) instanceof EnrichmentChamberBlockEntity be) {
+                        be.getEnergyStorage().setEnergy(410_000);
+                        be.getItemHandler().setStackInSlot(0, new ItemStack(ModItems.FERRO_FLUX_ALLOY.get(), 8));
+                        be.getItemHandler().setStackInSlot(1, new ItemStack(Items.GOLD_INGOT, 8));
+                        be.getItemHandler().setStackInSlot(2, new ItemStack(Items.ENDER_PEARL, 8));
+                        be.getItemHandler().setStackInSlot(3, new ItemStack(Items.GLOWSTONE_DUST, 16));
+                        be.getItemHandler().setStackInSlot(4, new ItemStack(ModItems.VOID_GOLD_ALLOY.get(), 3));
+                        sp.openMenu(be, PART2_EC_POS);
+                    }
+                });
+                advance(Stage.WAIT_ENRICHMENT_GUI);
+            }
+            case WAIT_ENRICHMENT_GUI -> {
+                if (mc.screen instanceof EnrichmentChamberScreen && framesInStage >= 14) {
+                    saveScreenshot(mc, "08_gui_enrichment_chamber.png");
+                    mc.setScreen(null);
+                    advance(Stage.OPEN_CELL_GUI);
+                }
+            }
+            case OPEN_CELL_GUI -> {
+                IntegratedServer server = mc.getSingleplayerServer();
+                if (server == null) {
+                    return;
+                }
+                server.execute(() -> {
+                    ServerPlayer sp = getSinglePlayer(server);
+                    ServerLevel level = server.getLevel(Level.OVERWORLD);
+                    if (sp != null && level != null && level.getBlockEntity(PART2_CELL_POS) instanceof EnergyCellBlockEntity be) {
+                        be.getEnergyStorage().setEnergyLong(1_480_000_000L);
+                        be.setSideMode(Direction.UP, SideIoMode.INPUT);
+                        be.setSideMode(Direction.DOWN, SideIoMode.OUTPUT);
+                        be.setSideMode(Direction.EAST, SideIoMode.OUTPUT);
+                        be.setSideMode(Direction.NORTH, SideIoMode.DISABLED);
+                        sp.openMenu(be, PART2_CELL_POS);
+                    }
+                });
+                advance(Stage.WAIT_CELL_GUI);
+            }
+            case WAIT_CELL_GUI -> {
+                if (mc.screen instanceof EnergyCellScreen && framesInStage >= 10) {
+                    saveScreenshot(mc, "09_gui_energy_cell.png");
+                    mc.setScreen(null);
+                    advance(Stage.OPEN_FILTER_GUI);
+                }
+            }
+            case OPEN_FILTER_GUI -> {
+                IntegratedServer server = mc.getSingleplayerServer();
+                if (server == null) {
+                    return;
+                }
+                server.execute(() -> {
+                    ServerPlayer sp = getSinglePlayer(server);
+                    ServerLevel level = server.getLevel(Level.OVERWORLD);
+                    if (sp != null && level != null && level.getBlockEntity(PART2_PIPE_POS) instanceof ConduitBlockEntity be) {
+                        be.setWhitelist(Direction.WEST, true);
+                        be.setFilterSlot(Direction.WEST, 0, new ItemStack(ModItems.FERRO_FLUX_ALLOY.get()));
+                        be.setFilterSlot(Direction.WEST, 1, new ItemStack(ModItems.VOID_GOLD_ALLOY.get()));
+                        be.setFilterSlot(Direction.WEST, 2, new ItemStack(ModItems.SIMPYRIUM_ALLOY.get()));
+                        be.setFilterSlot(Direction.WEST, 3, new ItemStack(Items.NETHER_STAR));
+                        sp.openMenu(new SimpleMenuProvider(
+                                (id, inv, p) -> new com.simpy.simpyadditions.menu.ConduitFilterMenu(id, inv, be, Direction.WEST),
+                                be.getBlockState().getBlock().getName()
+                        ), buf -> {
+                            buf.writeBlockPos(PART2_PIPE_POS);
+                            buf.writeByte(Direction.WEST.get3DDataValue());
+                        });
+                    }
+                });
+                advance(Stage.WAIT_FILTER_GUI);
+            }
+            case WAIT_FILTER_GUI -> {
+                if (mc.screen instanceof ConduitFilterScreen && framesInStage >= 10) {
+                    saveScreenshot(mc, "10_gui_conduit_filter.png");
+                    SimpyAdditions.LOGGER.info("[ScreenshotHarness] All 10 screenshots captured cleanly! Stopping client.");
                     stage = Stage.DONE;
                     mc.stop();
                 }
@@ -484,6 +618,61 @@ public final class ScreenshotCaptureHarness {
                 be.toggleShowArea(); // Enables 3D translucent bounding box & syncs to client!
             }
         }
+
+        // 3. Part 2 Showcase Platform (z = -13..-7, x = -5..5): Metallurgy, Energy Cells & Supercharged Conduits
+        for (int x = -5; x <= 5; x++) {
+            for (int z = -13; z <= -7; z++) {
+                boolean border = (x == -5 || x == 5 || z == -13 || z == -7);
+                Block floor = border ? Blocks.POLISHED_DEEPSLATE : ((x + z) % 2 == 0 ? Blocks.SMOOTH_STONE : Blocks.STONE_BRICKS);
+                level.setBlockAndUpdate(new BlockPos(x, BASE_Y, z), floor.defaultBlockState());
+                for (int y = BASE_Y + 1; y <= BASE_Y + 4; y++) {
+                    level.setBlockAndUpdate(new BlockPos(x, y, z), Blocks.AIR.defaultBlockState());
+                }
+            }
+        }
+
+        // Back row (z = -11): Active Enrichment Chamber + 3 Energy Storage Cells facing SOUTH
+        level.setBlockAndUpdate(PART2_EC_POS, ModBlocks.ENRICHMENT_CHAMBER.get().defaultBlockState()
+                .setValue(EnrichmentChamberBlock.FACING, Direction.SOUTH)
+                .setValue(EnrichmentChamberBlock.ACTIVE, true));
+        level.setBlockAndUpdate(new BlockPos(-1, BASE_Y + 1, -11), ModBlocks.FERRO_FLUX_ENERGY_CELL.get().defaultBlockState()
+                .setValue(EnergyCellBlock.FACING, Direction.SOUTH));
+        level.setBlockAndUpdate(new BlockPos(1, BASE_Y + 1, -11), ModBlocks.VOID_GOLD_ENERGY_CELL.get().defaultBlockState()
+                .setValue(EnergyCellBlock.FACING, Direction.SOUTH));
+        level.setBlockAndUpdate(PART2_CELL_POS, ModBlocks.SIMPYRIUM_ENERGY_CELL.get().defaultBlockState()
+                .setValue(EnergyCellBlock.FACING, Direction.SOUTH));
+
+        // Connect cells with Simpyrium Energy Conduits on top (y = BASE_Y + 2)
+        for (int x = -3; x <= 3; x++) {
+            BlockPos cp = new BlockPos(x, BASE_Y + 2, -11);
+            level.setBlockAndUpdate(cp, ModBlocks.SIMPYRIUM_ENERGY_CONDUIT.get().defaultBlockState());
+        }
+        for (int x = -3; x <= 3; x++) {
+            ModBlocks.SIMPYRIUM_ENERGY_CONDUIT.get().refreshConnections(level, new BlockPos(x, BASE_Y + 2, -11));
+        }
+        ModBlocks.SIMPYRIUM_ENERGY_CONDUIT.get().toggleExtractMode(
+                level, new BlockPos(3, BASE_Y + 2, -11),
+                level.getBlockState(new BlockPos(3, BASE_Y + 2, -11)), Direction.DOWN, null);
+
+        // Front row (z = -9): Item Conduit connecting two Chests (EXTRACT orange + INSERT blue collars!)
+        level.setBlockAndUpdate(new BlockPos(-3, BASE_Y + 1, -9), Blocks.CHEST.defaultBlockState());
+        level.setBlockAndUpdate(new BlockPos(0, BASE_Y + 1, -9), Blocks.CHEST.defaultBlockState());
+        level.setBlockAndUpdate(PART2_PIPE_POS, ModBlocks.VOID_GOLD_ITEM_CONDUIT.get().defaultBlockState());
+        level.setBlockAndUpdate(new BlockPos(-1, BASE_Y + 1, -9), ModBlocks.VOID_GOLD_ITEM_CONDUIT.get().defaultBlockState());
+        ModBlocks.VOID_GOLD_ITEM_CONDUIT.get().refreshConnections(level, PART2_PIPE_POS);
+        ModBlocks.VOID_GOLD_ITEM_CONDUIT.get().refreshConnections(level, new BlockPos(-1, BASE_Y + 1, -9));
+        ModBlocks.VOID_GOLD_ITEM_CONDUIT.get().toggleExtractMode(
+                level, PART2_PIPE_POS, level.getBlockState(PART2_PIPE_POS), Direction.WEST, null);
+
+        // Right front display (x = 1..4, z = -9): Fluid & Chemical Conduit tiers
+        level.setBlockAndUpdate(new BlockPos(2, BASE_Y + 1, -9), ModBlocks.FERRO_FLUX_FLUID_CONDUIT.get().defaultBlockState());
+        level.setBlockAndUpdate(new BlockPos(3, BASE_Y + 1, -9), ModBlocks.FERRO_FLUX_FLUID_CONDUIT.get().defaultBlockState());
+        level.setBlockAndUpdate(new BlockPos(2, BASE_Y + 1, -8), ModBlocks.SIMPYRIUM_CHEMICAL_CONDUIT.get().defaultBlockState());
+        level.setBlockAndUpdate(new BlockPos(3, BASE_Y + 1, -8), ModBlocks.SIMPYRIUM_CHEMICAL_CONDUIT.get().defaultBlockState());
+        ModBlocks.FERRO_FLUX_FLUID_CONDUIT.get().refreshConnections(level, new BlockPos(2, BASE_Y + 1, -9));
+        ModBlocks.FERRO_FLUX_FLUID_CONDUIT.get().refreshConnections(level, new BlockPos(3, BASE_Y + 1, -9));
+        ModBlocks.SIMPYRIUM_CHEMICAL_CONDUIT.get().refreshConnections(level, new BlockPos(2, BASE_Y + 1, -8));
+        ModBlocks.SIMPYRIUM_CHEMICAL_CONDUIT.get().refreshConnections(level, new BlockPos(3, BASE_Y + 1, -8));
     }
 
     private static void saveScreenshot(Minecraft mc, String filename) {

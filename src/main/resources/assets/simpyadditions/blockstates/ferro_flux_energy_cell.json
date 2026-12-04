@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "simpyadditions:block/ferro_flux_energy_cell"
+    },
+    "facing=east": {
+      "model": "simpyadditions:block/ferro_flux_energy_cell",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "simpyadditions:block/ferro_flux_energy_cell",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "simpyadditions:block/ferro_flux_energy_cell",
+      "y": 270
+    }
+  }
+}

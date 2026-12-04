@@ -2,6 +2,9 @@ package com.simpy.simpyadditions.registry;
 
 import com.simpy.simpyadditions.SimpyAdditions;
 import com.simpy.simpyadditions.blockentity.CoalGeneratorBlockEntity;
+import com.simpy.simpyadditions.blockentity.ConduitBlockEntity;
+import com.simpy.simpyadditions.blockentity.EnergyCellBlockEntity;
+import com.simpy.simpyadditions.blockentity.EnrichmentChamberBlockEntity;
 import com.simpy.simpyadditions.blockentity.GrowthAcceleratorBlockEntity;
 import com.simpy.simpyadditions.blockentity.SolarPanelBlockEntity;
 import net.minecraft.core.registries.Registries;
@@ -45,6 +48,40 @@ public final class ModBlockEntities {
                     ModBlocks.ELITE_SOLAR_PANEL.get(),
                     ModBlocks.ULTIMATE_SOLAR_PANEL.get(),
                     ModBlocks.SUPREME_SOLAR_PANEL.get()
+            ).build(null));
+
+    @SuppressWarnings("DataFlowIssue")
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<EnrichmentChamberBlockEntity>> ENRICHMENT_CHAMBER =
+            BLOCK_ENTITIES.register("enrichment_chamber", () -> BlockEntityType.Builder.of(
+                    EnrichmentChamberBlockEntity::new,
+                    ModBlocks.ENRICHMENT_CHAMBER.get()
+            ).build(null));
+
+    @SuppressWarnings("DataFlowIssue")
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<EnergyCellBlockEntity>> ENERGY_CELL =
+            BLOCK_ENTITIES.register("energy_cell", () -> BlockEntityType.Builder.of(
+                    EnergyCellBlockEntity::new,
+                    ModBlocks.FERRO_FLUX_ENERGY_CELL.get(),
+                    ModBlocks.VOID_GOLD_ENERGY_CELL.get(),
+                    ModBlocks.SIMPYRIUM_ENERGY_CELL.get()
+            ).build(null));
+
+    @SuppressWarnings("DataFlowIssue")
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ConduitBlockEntity>> CONDUIT =
+            BLOCK_ENTITIES.register("conduit", () -> BlockEntityType.Builder.of(
+                    ConduitBlockEntity::new,
+                    ModBlocks.FERRO_FLUX_ENERGY_CONDUIT.get(),
+                    ModBlocks.VOID_GOLD_ENERGY_CONDUIT.get(),
+                    ModBlocks.SIMPYRIUM_ENERGY_CONDUIT.get(),
+                    ModBlocks.FERRO_FLUX_ITEM_CONDUIT.get(),
+                    ModBlocks.VOID_GOLD_ITEM_CONDUIT.get(),
+                    ModBlocks.SIMPYRIUM_ITEM_CONDUIT.get(),
+                    ModBlocks.FERRO_FLUX_FLUID_CONDUIT.get(),
+                    ModBlocks.VOID_GOLD_FLUID_CONDUIT.get(),
+                    ModBlocks.SIMPYRIUM_FLUID_CONDUIT.get(),
+                    ModBlocks.FERRO_FLUX_CHEMICAL_CONDUIT.get(),
+                    ModBlocks.VOID_GOLD_CHEMICAL_CONDUIT.get(),
+                    ModBlocks.SIMPYRIUM_CHEMICAL_CONDUIT.get()
             ).build(null));
 
     private ModBlockEntities() {

@@ -1,0 +1,7 @@
+{
+  "parent": "simpyadditions:block/conduit_arm_collar_base",
+  "textures": {
+    "pipe": "simpyadditions:block/conduit_simpyrium_item",
+    "collar": "simpyadditions:block/conduit_collar_extract"
+  }
+}

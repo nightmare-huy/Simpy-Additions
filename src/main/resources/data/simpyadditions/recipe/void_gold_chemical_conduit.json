@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PPP",
+    "ACA",
+    "PPP"
+  ],
+  "key": {
+    "P": {
+      "item": "simpyadditions:ferro_flux_chemical_conduit"
+    },
+    "A": {
+      "item": "simpyadditions:void_gold_alloy"
+    },
+    "C": {
+      "item": "minecraft:glass"
+    }
+  },
+  "result": {
+    "id": "simpyadditions:void_gold_chemical_conduit",
+    "count": 8
+  }
+}

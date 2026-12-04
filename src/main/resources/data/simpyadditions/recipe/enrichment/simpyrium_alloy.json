@@ -1,0 +1,35 @@
+{
+  "type": "simpyadditions:enrichment",
+  "ingredients": [
+    {
+      "ingredient": {
+        "item": "simpyadditions:void_gold_alloy"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:netherite_ingot"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:echo_shard"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:nether_star"
+      },
+      "count": 2
+    }
+  ],
+  "result": {
+    "id": "simpyadditions:simpyrium_alloy",
+    "count": 1
+  },
+  "energy_per_tick": 200,
+  "process_time": 60
+}

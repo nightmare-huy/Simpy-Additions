@@ -42,6 +42,14 @@ public abstract class BaseMachineScreen<T extends AbstractContainerMenu> extends
 
     protected abstract MachineTier getTier();
 
+    protected String getBadgeText() {
+        return "T" + getTier().getLevel();
+    }
+
+    protected int getBadgeColor() {
+        return getTier().getAccentColor();
+    }
+
     /**
      * Draws an authentic rounded-corner Vanilla Minecraft container window ({@code #C6C6C6})
      * with classic white top/left bevel, dark gray bottom/right bevel, and a small tier badge.
@@ -82,8 +90,8 @@ public abstract class BaseMachineScreen<T extends AbstractContainerMenu> extends
         graphics.fill(x + 8, y + 20, x + width - 8, y + 21, 0xFF9E9E9E);
         graphics.fill(x + 8, y + 21, x + width - 8, y + 22, 0xFFE2E2E2);
 
-        // Compact classic tier badge ("T1".."T5") on left of header
-        int accent = getTier().getAccentColor();
+        // Compact classic tier badge ("T1".."T5" / custom) on left of header
+        int accent = getBadgeColor();
         int bx = x + 8;
         int by = y + 6;
         int bw = 18;
@@ -93,7 +101,7 @@ public abstract class BaseMachineScreen<T extends AbstractContainerMenu> extends
         graphics.fill(bx, by + bh - 1, bx + bw, by + bh, VANILLA_HIGHLIGHT);
         graphics.fill(bx + bw - 1, by, bx + bw, by + bh, VANILLA_HIGHLIGHT);
         graphics.fill(bx + 1, by + 1, bx + bw - 1, by + bh - 1, 0xFF3A3A3A);
-        graphics.drawCenteredString(this.font, "T" + getTier().getLevel(), bx + bw / 2, by + 2, accent);
+        graphics.drawCenteredString(this.font, getBadgeText(), bx + bw / 2, by + 2, accent);
     }
 
     /**
@@ -149,12 +157,20 @@ public abstract class BaseMachineScreen<T extends AbstractContainerMenu> extends
      * electric plasma-lightning photograph ({@code plasma_energy.png}).
      */
     protected void drawPlasmaEnergyBar(GuiGraphics graphics, int x, int y, int width, int height, int stored, int capacity) {
+        double ratio = (capacity > 0 && stored > 0) ? Math.max(0.0, Math.min(1.0, (double) stored / capacity)) : 0.0;
+        drawPlasmaEnergyBarRatio(graphics, x, y, width, height, ratio);
+    }
+
+    /**
+     * Overflow-safe ratio overload for 64-bit {@code long} FE buffers (up to 2G+ FE).
+     */
+    protected void drawPlasmaEnergyBarRatio(GuiGraphics graphics, int x, int y, int width, int height, double ratio) {
         drawPhotoFrame(graphics, x, y, width, height);
         graphics.fill(x, y, x + width, y + height, 0xFF2B2B2B);
 
-        if (capacity > 0 && stored > 0) {
-            float ratio = Math.max(0.0f, Math.min(1.0f, (float) stored / capacity));
-            int filledHeight = Math.max(2, Math.round(height * ratio));
+        if (ratio > 0.0) {
+            double clamped = Math.max(0.0, Math.min(1.0, ratio));
+            int filledHeight = Math.max(2, (int) Math.round(height * clamped));
             int top = y + height - filledHeight;
 
             graphics.enableScissor(x, top, x + width, y + height);
