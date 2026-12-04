@@ -21,7 +21,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Set up JDK 21 (Temurin)
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           java-version: '21'
           distribution: 'temurin'
@@ -56,39 +56,22 @@ jobs:
         run: |
           LOG="run/logs/latest.log"
           test -f "$LOG"
-          SUMMARY=$(grep -iE 'All required tests passed|passed!|failed!|Running test batch|GameTest.*(passed|failed)|Simpy Additions initialized' "$LOG" | tr '\n' ' | ' | head -c 1500)
-          echo "::notice title=GameTest Summary::$SUMMARY"
+
+          grep -q "Simpy Additions initialized\." "$LOG"
+          grep -qE "All 6 required tests passed" "$LOG"
+
+          SUMMARY=$(grep -E 'Simpy Additions initialized|Running test batch|All [0-9]+ required tests passed' "$LOG" | tr '\n' ' | ')
+          echo "::notice title=NeoForge 1.21.1 GameTest Summary::$SUMMARY"
+
           {
             echo "## NeoForge 1.21.1 GameTest Results"
             echo ""
+            echo "**Status:** All 6 required GameTests passed"
+            echo ""
             echo '```text'
-            grep -iE 'Simpy Additions initialized|Running|passed|failed|GameTest|error' "$LOG" | tail -n 60
+            grep -E 'Simpy Additions initialized|Running test batch|All [0-9]+ required tests passed' "$LOG"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
-
-          TESTS=(
-            "allblocksitemsandrecipesregistered"
-            "growthacceleratoracceleratescrops"
-            "growthacceleratordynamiccostandredstone"
-            "coalgeneratorburnsfuelandpushesenergy"
-            "coalgeneratorefficiencyandbucketreturn"
-            "solarpanelgeneratesindaylightandpushesdown"
-          )
-          MISSING=0
-          for t in "${TESTS[@]}"; do
-            if grep -iqE "${t}.*passed" "$LOG"; then
-              echo "PASS: $t"
-            else
-              echo "::error::GameTest did not report PASS in latest.log: $t"
-              MISSING=$((MISSING + 1))
-            fi
-          done
-          if [ "$MISSING" -ne 0 ]; then
-            TAIL_ERR=$(grep -iE 'GameTest|simpyadditions|ERROR|WARN|Exception|passed|failed' "$LOG" | tail -n 40 | tr '\n' ' | ' | head -c 1800)
-            echo "::error title=Log excerpt::$TAIL_ERR"
-            exit 1
-          fi
-          echo "::notice title=Verified Tests::All 6/6 Simpy Additions GameTests verified PASS in Minecraft 1.21.1 NeoForge"
 
       - name: Upload built mod JAR
         if: success()
