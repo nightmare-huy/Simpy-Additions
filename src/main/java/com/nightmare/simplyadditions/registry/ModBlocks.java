@@ -139,6 +139,9 @@ public final class ModBlocks {
     private static DeferredBlock<GrowthAcceleratorBlock> registerAccelerator(String name, MachineTier tier) {
         return registerWithItem(name, () -> new GrowthAcceleratorBlock(
                 machineProperties(tier)
+                        .noOcclusion()
+                        .isSuffocating((state, level, pos) -> false)
+                        .isViewBlocking((state, level, pos) -> false)
                         .lightLevel(state -> state.getValue(GrowthAcceleratorBlock.ACTIVE) ? 7 : 0),
                 tier
         ));
