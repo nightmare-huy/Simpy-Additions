@@ -11,16 +11,28 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 
 /**
- * Futuristic sci-fi HUD base screen with deep-space obsidian chassis, holographic micro-grid,
- * tier-colored neon corner brackets, and real-photo plasma-lightning FE energy bar.
+ * Classic Vanilla Minecraft style GUI base screen ({@code #C6C6C6} beveled panel,
+ * {@code #8B8B8B} recessed inventory slots, {@code #404040} labels) paired with
+ * real-photo recessed viewports (sun, fire, sprout, and plasma-lightning FE bar).
  */
 public abstract class BaseMachineScreen<T extends AbstractContainerMenu> extends AbstractContainerScreen<T> {
-    protected static final ResourceLocation TEX_SPACE_BG = SimpyAdditions.id("textures/gui/space_bg.png");
     protected static final ResourceLocation TEX_PLASMA_ENERGY = SimpyAdditions.id("textures/gui/plasma_energy.png");
 
-    protected static final int COLOR_TEXT_PRIMARY = 0xFFF0F6FF;
-    protected static final int COLOR_TEXT_SECONDARY = 0xFF8CA0BC;
-    protected static final int COLOR_TEXT_DIM = 0xFF5D708C;
+    // Authentic Vanilla Minecraft GUI palette
+    protected static final int VANILLA_BG = 0xFFC6C6C6;
+    protected static final int VANILLA_INSET_BG = 0xFFB8B8B8;
+    protected static final int VANILLA_HIGHLIGHT = 0xFFFFFFFF;
+    protected static final int VANILLA_SHADOW = 0xFF555555;
+    protected static final int VANILLA_DARK_SHADOW = 0xFF373737;
+    protected static final int VANILLA_BORDER = 0xFF000000;
+    protected static final int VANILLA_SLOT_BG = 0xFF8B8B8B;
+
+    // Crisp high-contrast text colors for light vanilla #C6C6C6 / #B8B8B8 background
+    protected static final int COLOR_TEXT_PRIMARY = 0xFF404040;
+    protected static final int COLOR_TEXT_SECONDARY = 0xFF555555;
+    protected static final int COLOR_TEXT_GREEN = 0xFF157347;
+    protected static final int COLOR_TEXT_RED = 0xFFB02A37;
+    protected static final int COLOR_TEXT_AMBER = 0xFF9A3412;
 
     protected BaseMachineScreen(T menu, Inventory playerInventory, Component title, int width, int height) {
         super(menu, playerInventory, title);
@@ -31,183 +43,158 @@ public abstract class BaseMachineScreen<T extends AbstractContainerMenu> extends
     protected abstract MachineTier getTier();
 
     /**
-     * Renders the futuristic deep-space terminal frame with subtle holographic grid,
-     * cosmic header banner, neon top glow, and chamfered tier-colored corner brackets.
+     * Draws an authentic rounded-corner Vanilla Minecraft container window ({@code #C6C6C6})
+     * with classic white top/left bevel, dark gray bottom/right bevel, and a small tier badge.
      */
-    protected void drawFuturisticPanel(GuiGraphics graphics, int x, int y, int width, int height, int dividerY) {
+    protected void drawVanillaPanel(GuiGraphics graphics, int x, int y, int width, int height) {
+        // Outer rounded 1px black border (skipping the 4 exact corner pixels like vanilla)
+        graphics.fill(x + 2, y, x + width - 2, y + 1, VANILLA_BORDER);
+        graphics.fill(x + 2, y + height - 1, x + width - 2, y + height, VANILLA_BORDER);
+        graphics.fill(x, y + 2, x + 1, y + height - 2, VANILLA_BORDER);
+        graphics.fill(x + width - 1, y + 2, x + width, y + height - 2, VANILLA_BORDER);
+        // Diagonal black corner pixels
+        graphics.fill(x + 1, y + 1, x + 2, y + 2, VANILLA_BORDER);
+        graphics.fill(x + width - 2, y + 1, x + width - 1, y + 2, VANILLA_BORDER);
+        graphics.fill(x + 1, y + height - 2, x + 2, y + height - 1, VANILLA_BORDER);
+        graphics.fill(x + width - 2, y + height - 2, x + width - 1, y + height - 1, VANILLA_BORDER);
+
+        // Main light-gray vanilla panel fill
+        graphics.fill(x + 1, y + 2, x + width - 1, y + height - 2, VANILLA_BG);
+        graphics.fill(x + 2, y + 1, x + width - 2, y + height - 1, VANILLA_BG);
+
+        // Classic 2px top & left white highlight bevel
+        graphics.fill(x + 2, y + 1, x + width - 3, y + 3, VANILLA_HIGHLIGHT);
+        graphics.fill(x + 1, y + 2, x + 3, y + height - 3, VANILLA_HIGHLIGHT);
+        graphics.fill(x + 3, y + 3, x + 4, y + 4, VANILLA_HIGHLIGHT);
+
+        // Classic 2px bottom & right dark gray shadow bevel
+        graphics.fill(x + 3, y + height - 3, x + width - 2, y + height - 1, VANILLA_SHADOW);
+        graphics.fill(x + width - 3, y + 3, x + width - 1, y + height - 2, VANILLA_SHADOW);
+        graphics.fill(x + width - 4, y + height - 4, x + width - 3, y + height - 3, VANILLA_SHADOW);
+
+        // Classic neutral transition pixels at top-right and bottom-left inner corners
+        graphics.fill(x + width - 3, y + 1, x + width - 2, y + 3, VANILLA_BG);
+        graphics.fill(x + width - 2, y + 2, x + width - 1, y + 3, VANILLA_BG);
+        graphics.fill(x + 1, y + height - 3, x + 3, y + height - 2, VANILLA_BG);
+        graphics.fill(x + 2, y + height - 2, x + 3, y + height - 1, VANILLA_BG);
+
+        // Subtle recessed divider below title bar
+        graphics.fill(x + 8, y + 20, x + width - 8, y + 21, 0xFF9E9E9E);
+        graphics.fill(x + 8, y + 21, x + width - 8, y + 22, 0xFFE2E2E2);
+
+        // Compact classic tier badge ("T1".."T5") on left of header
         int accent = getTier().getAccentColor();
-        int accentRgb = accent & 0x00FFFFFF;
-
-        // Soft outer neon drop-shadow / halo
-        graphics.fill(x - 3, y - 3, x + width + 3, y + height + 3, 0x33000000);
-        graphics.fill(x - 2, y - 2, x + width + 2, y + height + 2, 0x26000000 | accentRgb);
-        graphics.fill(x - 1, y - 1, x + width + 1, y + height + 1, 0xFF030509);
-
-        // Main deep-space obsidian vertical gradient
-        graphics.fillGradient(x, y, x + width, y + height, 0xF40B1220, 0xF6060A12);
-
-        // Real deep-space nebula photo subtly blended inside the top header strip
-        RenderSystem.enableBlend();
-        RenderSystem.setShaderColor(0.85f, 0.92f, 1.0f, 0.42f);
-        graphics.blit(TEX_SPACE_BG, x + 1, y + 1, width - 2, 20, 0.0f, 0.0f, 256, 128, 256, 128);
-        RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
-
-        // Subtle holographic micro-grid across the console background
-        int gridColor = 0x0D7DD3FC;
-        for (int gx = x + 12; gx < x + width; gx += 12) {
-            graphics.fill(gx, y + 21, gx + 1, y + height - 1, gridColor);
-        }
-        for (int gy = y + 26; gy < y + height; gy += 12) {
-            graphics.fill(x + 1, gy, x + width - 1, gy + 1, gridColor);
-        }
-
-        // Top neon accent bar + soft vertical bloom
-        graphics.fill(x + 2, y + 1, x + width - 2, y + 3, accent);
-        graphics.fillGradient(x + 2, y + 3, x + width - 2, y + 13, 0x36000000 | accentRgb, 0x00000000 | accentRgb);
-
-        // Header bottom laser hairline
-        graphics.fill(x + 6, y + 20, x + width - 6, y + 21, 0x55000000 | accentRgb);
-        graphics.fill(x + 6, y + 20, x + 22, y + 21, accent);
-        graphics.fill(x + width - 22, y + 20, x + width - 6, y + 21, accent);
-
-        // Subtle laser divider above player inventory
-        if (dividerY > 0) {
-            graphics.fill(x + 10, dividerY, x + width - 10, dividerY + 1, 0x38000000 | accentRgb);
-            graphics.fill(x + width / 2 - 20, dividerY, x + width / 2 + 20, dividerY + 1, 0x88000000 | accentRgb);
-        }
-
-        // Crisp thin metallic outer border
-        graphics.fill(x, y, x + width, y + 1, 0xFF233046);
-        graphics.fill(x, y + height - 1, x + width, y + height, 0xFF151E2E);
-        graphics.fill(x, y, x + 1, y + height, 0xFF1E293D);
-        graphics.fill(x + width - 1, y, x + width, y + height, 0xFF1A2436);
-
-        // Glowing L-shaped corner brackets on all 4 corners
-        drawTechBrackets(graphics, x, y, width, height, 8, accent);
-
-        // Compact Tier micro-badge ("T1".."T5") on left of header
-        int bx = x + 6;
+        int bx = x + 8;
         int by = y + 6;
         int bw = 18;
         int bh = 11;
-        graphics.fill(bx, by, bx + bw, by + bh, 0xCC060A12);
-        drawThinBorder(graphics, bx, by, bw, bh, 0xBB000000 | accentRgb);
+        graphics.fill(bx, by, bx + bw, by + 1, VANILLA_DARK_SHADOW);
+        graphics.fill(bx, by, bx + 1, by + bh, VANILLA_DARK_SHADOW);
+        graphics.fill(bx, by + bh - 1, bx + bw, by + bh, VANILLA_HIGHLIGHT);
+        graphics.fill(bx + bw - 1, by, bx + bw, by + bh, VANILLA_HIGHLIGHT);
+        graphics.fill(bx + 1, by + 1, bx + bw - 1, by + bh - 1, 0xFF3A3A3A);
         graphics.drawCenteredString(this.font, "T" + getTier().getLevel(), bx + bw / 2, by + 2, accent);
-
-        // Pulsing status telemetry dot on right of header
-        float pulse = 0.55f + 0.45f * (float) Math.sin((System.currentTimeMillis() % 2000L) * Math.PI * 2.0 / 2000.0);
-        int dotAlpha = Math.round(pulse * 255) << 24;
-        int dx = x + width - 12;
-        int dy = y + 9;
-        graphics.fill(dx - 1, dy - 1, dx + 5, dy + 5, 0x44000000 | accentRgb);
-        graphics.fill(dx, dy, dx + 4, dy + 4, dotAlpha | accentRgb);
     }
 
     /**
-     * Draws a dark translucent frosted cyber-glass card with optional tier corner ticks.
+     * Draws a soft vanilla recessed info box ({@code #B8B8B8} with {@code #555555} / {@code #FFFFFF} bevel).
      */
-    protected void drawGlassCard(GuiGraphics graphics, int x, int y, int width, int height, int borderArgb, boolean brackets) {
-        graphics.fillGradient(x, y, x + width, y + height, 0xCC070C16, 0xDD04070E);
-        drawThinBorder(graphics, x, y, width, height, borderArgb);
-        if (brackets) {
-            drawTechBrackets(graphics, x, y, width, height, 4, getTier().getAccentColor());
-        }
+    protected void drawVanillaInset(GuiGraphics graphics, int x, int y, int width, int height) {
+        graphics.fill(x, y, x + width, y + height, VANILLA_INSET_BG);
+        graphics.fill(x, y, x + width - 1, y + 1, VANILLA_SHADOW);
+        graphics.fill(x, y, x + 1, y + height - 1, VANILLA_SHADOW);
+        graphics.fill(x + 1, y + height - 1, x + width, y + height, VANILLA_HIGHLIGHT);
+        graphics.fill(x + width - 1, y + 1, x + width, y + height, VANILLA_HIGHLIGHT);
     }
 
-    protected void drawThinBorder(GuiGraphics graphics, int x, int y, int width, int height, int color) {
-        graphics.fill(x, y, x + width, y + 1, color);
-        graphics.fill(x, y + height - 1, x + width, y + height, color);
-        graphics.fill(x, y, x + 1, y + height, color);
-        graphics.fill(x + width - 1, y, x + width, y + height, color);
+    /**
+     * Draws a deep recessed vanilla frame (same bevel as inventory slots) around a real-photo viewport.
+     */
+    protected void drawPhotoFrame(GuiGraphics graphics, int x, int y, int width, int height) {
+        graphics.fill(x - 1, y - 1, x + width + 1, y + height + 1, 0xFF141414);
+        graphics.fill(x - 1, y - 1, x + width, y, VANILLA_DARK_SHADOW);
+        graphics.fill(x - 1, y - 1, x, y + height, VANILLA_DARK_SHADOW);
+        graphics.fill(x, y + height, x + width + 1, y + height + 1, VANILLA_HIGHLIGHT);
+        graphics.fill(x + width, y, x + width + 1, y + height + 1, VANILLA_HIGHLIGHT);
+        graphics.fill(x + width, y - 1, x + width + 1, y, VANILLA_SLOT_BG);
+        graphics.fill(x - 1, y + height, x, y + height + 1, VANILLA_SLOT_BG);
     }
 
-    protected void drawTechBrackets(GuiGraphics graphics, int x, int y, int width, int height, int len, int color) {
-        // Top-left
-        graphics.fill(x, y, x + len, y + 1, color);
-        graphics.fill(x, y, x + 1, y + len, color);
-        // Top-right
-        graphics.fill(x + width - len, y, x + width, y + 1, color);
-        graphics.fill(x + width - 1, y, x + width, y + len, color);
-        // Bottom-left
-        graphics.fill(x, y + height - 1, x + len, y + height, color);
-        graphics.fill(x, y + height - len, x + 1, y + height, color);
-        // Bottom-right
-        graphics.fill(x + width - len, y + height - 1, x + width, y + height, color);
-        graphics.fill(x + width - 1, y + height - len, x + width, y + height, color);
-    }
-
-    protected void drawHoloSlot(GuiGraphics graphics, int slotX, int slotY, int highlightBorder) {
+    /**
+     * Draws an authentic 18x18 Vanilla Minecraft item slot centered on {@code (slotX, slotY)}.
+     */
+    protected void drawVanillaSlot(GuiGraphics graphics, int slotX, int slotY) {
         int x = slotX - 1;
         int y = slotY - 1;
-        graphics.fill(x, y, x + 18, y + 18, 0xCC050911);
-        graphics.fill(x, y, x + 18, y + 1, 0xFF020408);
-        graphics.fill(x, y, x + 1, y + 18, 0xFF020408);
-        graphics.fill(x, y + 17, x + 18, y + 18, highlightBorder);
-        graphics.fill(x + 17, y, x + 18, y + 18, highlightBorder);
-        // Subtle corner sparkle pixel
-        graphics.fill(x + 1, y + 1, x + 2, y + 2, 0x22FFFFFF);
+        graphics.fill(x, y, x + 18, y + 18, VANILLA_SLOT_BG);
+        graphics.fill(x, y, x + 17, y + 1, VANILLA_DARK_SHADOW);
+        graphics.fill(x, y, x + 1, y + 17, VANILLA_DARK_SHADOW);
+        graphics.fill(x + 1, y + 17, x + 18, y + 18, VANILLA_HIGHLIGHT);
+        graphics.fill(x + 17, y + 1, x + 18, y + 18, VANILLA_HIGHLIGHT);
     }
 
     protected void drawPlayerInventorySlots(GuiGraphics graphics, int startX, int invY, int hotbarY) {
-        int edge = 0xFF213047;
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
-                drawHoloSlot(graphics, startX + col * 18, invY + row * 18, edge);
+                drawVanillaSlot(graphics, startX + col * 18, invY + row * 18);
             }
         }
-        int hotbarEdge = 0x55000000 | (getTier().getAccentColor() & 0x00FFFFFF);
         for (int col = 0; col < 9; col++) {
-            drawHoloSlot(graphics, startX + col * 18, hotbarY, hotbarEdge);
+            drawVanillaSlot(graphics, startX + col * 18, hotbarY);
         }
     }
 
     /**
-     * Draws a futuristic vertical FE energy chamber filled with a REAL orange-gold electric
-     * lightning/plasma photo ({@code plasma_energy.png}), clipped bottom-up to the fill ratio.
+     * Draws a vanilla-beveled recessed vertical FE energy bar filled with our real
+     * electric plasma-lightning photograph ({@code plasma_energy.png}).
      */
     protected void drawPlasmaEnergyBar(GuiGraphics graphics, int x, int y, int width, int height, int stored, int capacity) {
-        // Outer recessed chamber
-        graphics.fill(x - 2, y - 2, x + width + 2, y + height + 2, 0xFF03060B);
-        drawThinBorder(graphics, x - 1, y - 1, width + 2, height + 2, 0xFF28374E);
-        graphics.fill(x, y, x + width, y + height, 0xFF05080F);
-
-        // Subtle empty-state vertical coil lines
-        graphics.fill(x + width / 2, y + 2, x + width / 2 + 1, y + height - 2, 0x18FF8833);
+        drawPhotoFrame(graphics, x, y, width, height);
+        graphics.fill(x, y, x + width, y + height, 0xFF2B2B2B);
 
         if (capacity > 0 && stored > 0) {
             float ratio = Math.max(0.0f, Math.min(1.0f, (float) stored / capacity));
             int filledHeight = Math.max(2, Math.round(height * ratio));
             int top = y + height - filledHeight;
 
-            // Clip real electric plasma lightning photo to exact fill height
             graphics.enableScissor(x, top, x + width, y + height);
             RenderSystem.enableBlend();
-            float flicker = 0.92f + 0.08f * (float) Math.sin((System.currentTimeMillis() % 900L) * Math.PI * 2.0 / 900.0);
+            float flicker = 0.93f + 0.07f * (float) Math.sin((System.currentTimeMillis() % 900L) * Math.PI * 2.0 / 900.0);
             RenderSystem.setShaderColor(1.0f, flicker, flicker, 1.0f);
             graphics.blit(TEX_PLASMA_ENERGY, x, y, width, height, 0.0f, 0.0f, 64, 256, 64, 256);
             RenderSystem.setShaderColor(1.0f, 1.0f, 1.0f, 1.0f);
-
-            // Glass tube specular reflection highlight on left edge
-            graphics.fill(x + 1, top, x + 3, y + height, 0x35FFFFFF);
+            // Soft glass shine on left inner edge
+            graphics.fill(x + 1, top, x + 3, y + height, 0x33FFFFFF);
             graphics.disableScissor();
 
-            // Glowing hot plasma meniscus cap at fill surface
+            // Crisp bright meniscus line at energy level
             graphics.fill(x, top, x + width, Math.min(top + 1, y + height), 0xFFFFF3B0);
-            if (top > y) {
-                graphics.fill(x, top - 1, x + width, top, 0x66FF9E00);
-            }
         }
 
-        // Precision measurement ticks
+        // Subtle measurement ticks
         for (int i = 1; i < 8; i++) {
             int tickY = y + (height * i) / 8;
-            int tickLen = (i % 2 == 0) ? 5 : 2;
+            int tickLen = (i % 2 == 0) ? 4 : 2;
             graphics.fill(x, tickY, x + tickLen, tickY + 1, 0x66000000);
             graphics.fill(x + width - tickLen, tickY, x + width, tickY + 1, 0x66000000);
         }
+    }
 
-        // Glowing corner ticks on energy housing
-        drawTechBrackets(graphics, x - 1, y - 1, width + 2, height + 2, 3, 0xFFFF9E00);
+    /**
+     * Draws a sleek vanilla-beveled horizontal bar with solid/gradient fill.
+     */
+    protected void drawVanillaHorizontalBar(GuiGraphics graphics, int x, int y, int width, int height, float ratio, int colorLeft, int colorRight) {
+        graphics.fill(x, y, x + width, y + height, 0xFF3A3A3A);
+        graphics.fill(x, y, x + width - 1, y + 1, VANILLA_DARK_SHADOW);
+        graphics.fill(x, y, x + 1, y + height - 1, VANILLA_DARK_SHADOW);
+        graphics.fill(x + 1, y + height - 1, x + width, y + height, VANILLA_HIGHLIGHT);
+        graphics.fill(x + width - 1, y + 1, x + width, y + height, VANILLA_HIGHLIGHT);
+
+        int innerW = Math.max(0, width - 2);
+        int fill = Math.round(innerW * Math.max(0.0f, Math.min(1.0f, ratio)));
+        if (fill > 0) {
+            graphics.fillGradient(x + 1, y + 1, x + 1 + fill, y + height - 1, colorLeft, colorRight);
+        }
     }
 
     protected void drawScaledCenteredText(GuiGraphics graphics, Component text, int centerX, int y, int maxWidth, int color, boolean shadow) {
@@ -244,9 +231,9 @@ public abstract class BaseMachineScreen<T extends AbstractContainerMenu> extends
 
     @Override
     protected void renderLabels(GuiGraphics graphics, int mouseX, int mouseY) {
-        // Title centered neatly between the left T-badge and right status LED
-        int maxTitleWidth = this.imageWidth - 54;
-        drawScaledCenteredText(graphics, this.title, this.imageWidth / 2 + 2, 8, maxTitleWidth, COLOR_TEXT_PRIMARY, true);
-        graphics.drawString(this.font, this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY, COLOR_TEXT_SECONDARY, false);
+        // Classic vanilla #404040 text (no drop shadow), neatly shifted clear of the T-badge
+        int maxTitleWidth = this.imageWidth - 44;
+        drawScaledCenteredText(graphics, this.title, this.imageWidth / 2 + 8, 8, maxTitleWidth, COLOR_TEXT_PRIMARY, false);
+        graphics.drawString(this.font, this.playerInventoryTitle, this.inventoryLabelX, this.inventoryLabelY, COLOR_TEXT_PRIMARY, false);
     }
 }
