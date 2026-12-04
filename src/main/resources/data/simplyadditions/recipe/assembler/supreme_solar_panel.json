@@ -1,0 +1,29 @@
+{
+  "type": "simplyadditions:assembler",
+  "required_tier": 3,
+  "energy_cost": 4500000,
+  "process_time": 600,
+  "pattern": [
+    "ASA",
+    "SMS",
+    "ABA"
+  ],
+  "key": {
+    "A": {
+      "item": "simplyadditions:simplyrium_alloy"
+    },
+    "S": {
+      "item": "minecraft:nether_star"
+    },
+    "B": {
+      "item": "minecraft:beacon"
+    },
+    "M": {
+      "item": "simplyadditions:ultimate_solar_panel"
+    }
+  },
+  "result": {
+    "id": "simplyadditions:supreme_solar_panel",
+    "count": 1
+  }
+}

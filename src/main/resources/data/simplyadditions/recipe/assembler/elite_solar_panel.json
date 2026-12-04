@@ -1,0 +1,32 @@
+{
+  "type": "simplyadditions:assembler",
+  "required_tier": 2,
+  "energy_cost": 280000,
+  "process_time": 250,
+  "pattern": [
+    "GDG",
+    "AMA",
+    "DLD"
+  ],
+  "key": {
+    "A": {
+      "item": "simplyadditions:void_gold_alloy"
+    },
+    "D": {
+      "item": "minecraft:diamond"
+    },
+    "G": {
+      "item": "minecraft:glowstone"
+    },
+    "L": {
+      "item": "minecraft:lapis_block"
+    },
+    "M": {
+      "item": "simplyadditions:advanced_solar_panel"
+    }
+  },
+  "result": {
+    "id": "simplyadditions:elite_solar_panel",
+    "count": 1
+  }
+}

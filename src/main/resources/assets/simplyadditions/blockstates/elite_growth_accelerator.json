@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "active=false": {
+      "model": "simplyadditions:block/elite_growth_accelerator"
+    },
+    "active=true": {
+      "model": "simplyadditions:block/elite_growth_accelerator_active"
+    }
+  }
+}

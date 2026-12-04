@@ -1,17 +1,17 @@
 {
   "replace": false,
   "values": [
-    "simpyadditions:ultimate_growth_accelerator",
-    "simpyadditions:ultimate_coal_generator",
-    "simpyadditions:ultimate_solar_panel",
-    "simpyadditions:supreme_growth_accelerator",
-    "simpyadditions:supreme_coal_generator",
-    "simpyadditions:supreme_solar_panel",
-    "simpyadditions:simpyrium_energy_cell",
-    "simpyadditions:simpyrium_energy_conduit",
-    "simpyadditions:simpyrium_item_conduit",
-    "simpyadditions:simpyrium_fluid_conduit",
-    "simpyadditions:simpyrium_chemical_conduit",
-    "simpyadditions:ultimate_assembler"
+    "simplyadditions:ultimate_growth_accelerator",
+    "simplyadditions:ultimate_coal_generator",
+    "simplyadditions:ultimate_solar_panel",
+    "simplyadditions:supreme_growth_accelerator",
+    "simplyadditions:supreme_coal_generator",
+    "simplyadditions:supreme_solar_panel",
+    "simplyadditions:simplyrium_energy_cell",
+    "simplyadditions:simplyrium_energy_conduit",
+    "simplyadditions:simplyrium_item_conduit",
+    "simplyadditions:simplyrium_fluid_conduit",
+    "simplyadditions:simplyrium_chemical_conduit",
+    "simplyadditions:ultimate_assembler"
   ]
 }

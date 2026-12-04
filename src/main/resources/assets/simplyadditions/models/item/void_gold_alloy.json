@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "simplyadditions:item/void_gold_alloy"
+  }
+}

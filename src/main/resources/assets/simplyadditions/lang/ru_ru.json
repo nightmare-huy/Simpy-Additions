@@ -1,0 +1,163 @@
+{
+  "itemGroup.simplyadditions": "Simply Additions",
+
+  "item.simplyadditions.ferro_flux_alloy": "Ферро-флюсовый сплав",
+  "item.simplyadditions.void_gold_alloy": "Войд-золотой сплав",
+  "item.simplyadditions.simplyrium_alloy": "Симплириум",
+  "item.simplyadditions.simply_wrench": "Ключ Simply",
+
+  "block.simplyadditions.enrichment_chamber": "Обогатительная камера",
+
+  "block.simplyadditions.basic_assembler": "Базовый сборщик Simply",
+  "block.simplyadditions.advanced_assembler": "Продвинутый сборщик Simply",
+  "block.simplyadditions.ultimate_assembler": "Ультимативный сборщик Simply",
+
+  "block.simplyadditions.ferro_flux_energy_cell": "Ферро-флюсовый энергоблок",
+  "block.simplyadditions.void_gold_energy_cell": "Войд-золотой энергоблок",
+  "block.simplyadditions.simplyrium_energy_cell": "Симплириумовый энергоблок",
+
+  "block.simplyadditions.ferro_flux_energy_conduit": "Ферро-флюсовый энергокондуит",
+  "block.simplyadditions.void_gold_energy_conduit": "Войд-золотой энергокондуит",
+  "block.simplyadditions.simplyrium_energy_conduit": "Симплириумовый энергокондуит",
+
+  "block.simplyadditions.ferro_flux_item_conduit": "Ферро-флюсовый предметный кондуит",
+  "block.simplyadditions.void_gold_item_conduit": "Войд-золотой предметный кондуит",
+  "block.simplyadditions.simplyrium_item_conduit": "Симплириумовый предметный кондуит",
+
+  "block.simplyadditions.ferro_flux_fluid_conduit": "Ферро-флюсовый жидкостный кондуит",
+  "block.simplyadditions.void_gold_fluid_conduit": "Войд-золотой жидкостный кондуит",
+  "block.simplyadditions.simplyrium_fluid_conduit": "Симплириумовый жидкостный кондуит",
+
+  "block.simplyadditions.ferro_flux_chemical_conduit": "Ферро-флюсовый химический кондуит",
+  "block.simplyadditions.void_gold_chemical_conduit": "Войд-золотой химический кондуит",
+  "block.simplyadditions.simplyrium_chemical_conduit": "Симплириумовый химический кондуит",
+
+  "block.simplyadditions.basic_growth_accelerator": "Базовый ускоритель роста",
+  "block.simplyadditions.advanced_growth_accelerator": "Продвинутый ускоритель роста",
+  "block.simplyadditions.elite_growth_accelerator": "Элитный ускоритель роста",
+  "block.simplyadditions.ultimate_growth_accelerator": "Ультимативный ускоритель роста",
+  "block.simplyadditions.supreme_growth_accelerator": "Высший ускоритель роста Simply",
+
+  "block.simplyadditions.basic_coal_generator": "Базовый угольный генератор",
+  "block.simplyadditions.advanced_coal_generator": "Продвинутый угольный генератор",
+  "block.simplyadditions.elite_coal_generator": "Элитный угольный генератор",
+  "block.simplyadditions.ultimate_coal_generator": "Ультимативный угольный генератор",
+  "block.simplyadditions.supreme_coal_generator": "Высший угольный генератор Simply",
+
+  "block.simplyadditions.basic_solar_panel": "Базовая солнечная панель",
+  "block.simplyadditions.advanced_solar_panel": "Продвинутая солнечная панель",
+  "block.simplyadditions.elite_solar_panel": "Элитная солнечная панель",
+  "block.simplyadditions.ultimate_solar_panel": "Ультимативная солнечная панель",
+  "block.simplyadditions.supreme_solar_panel": "Высшая солнечная панель Simply",
+
+  "gui.simplyadditions.radius_value": "Радиус: %s (%sx%s)",
+  "gui.simplyadditions.show_area": "Зона работы: %s",
+  "gui.simplyadditions.redstone_mode": "Редстоун: %s",
+  "gui.simplyadditions.state.on": "ВКЛ",
+  "gui.simplyadditions.state.off": "ВЫКЛ",
+  "gui.simplyadditions.redstone.always_active": "Всегда",
+  "gui.simplyadditions.redstone.high_signal": "Сигнал",
+  "gui.simplyadditions.redstone.low_signal": "Без сигнала",
+
+  "gui.simplyadditions.output_label": "Выход:",
+  "gui.simplyadditions.efficiency_label": "КПД:",
+  "gui.simplyadditions.fuel_label": "Топливо",
+  "gui.simplyadditions.energy_tooltip": "%s / %s FE",
+
+  "gui.simplyadditions.solar.status.active": "Солнце активно",
+  "gui.simplyadditions.solar.status.blocked": "Перекрыто",
+  "gui.simplyadditions.solar.status.night": "Ночь",
+  "gui.simplyadditions.solar.status.raining": "Дождь",
+  "gui.simplyadditions.solar.status.no_skylight": "Нет неба",
+  "gui.simplyadditions.solar.output": "+%s FE/t",
+
+  "gui.simplyadditions.enrichment.inputs": "Вход",
+  "gui.simplyadditions.enrichment.output": "Выход",
+  "gui.simplyadditions.enrichment.working": "Плавка...",
+  "gui.simplyadditions.enrichment.idle": "Ожидание",
+
+  "gui.simplyadditions.assembler.grid": "Сетка 3x3",
+  "gui.simplyadditions.assembler.tier_info": "Тир %s • %s",
+  "gui.simplyadditions.assembler.working": "Сборка...",
+  "gui.simplyadditions.assembler.no_power": "Пауза (нет FE)",
+  "gui.simplyadditions.assembler.tier_required": "Нужен Тир %s!",
+  "gui.simplyadditions.assembler.output_full": "Выход полон",
+  "gui.simplyadditions.assembler.idle": "Ожидание",
+  "gui.simplyadditions.assembler.jei_hint": "Клик: рецепты в JEI",
+
+  "gui.simplyadditions.jei.assembler_title": "Сборочный механизм Simply",
+  "gui.simplyadditions.jei.required_tier": "Тир %s",
+  "gui.simplyadditions.jei.energy_cost": "Энергия: %s FE",
+
+  "gui.simplyadditions.cell.stored_label": "Заряд:",
+  "gui.simplyadditions.cell.io_rate_label": "Передача:",
+  "gui.simplyadditions.cell.sides_header": "Стороны",
+  "gui.simplyadditions.cell.click_cycle": "Клик: сменить режим",
+  "gui.simplyadditions.side_mode.input": "Режим: Вход",
+  "gui.simplyadditions.side_mode.output": "Режим: Выход",
+  "gui.simplyadditions.side_mode.disabled": "Режим: Отключено",
+
+  "gui.simplyadditions.side.up": "Верх",
+  "gui.simplyadditions.side.down": "Низ",
+  "gui.simplyadditions.side.front": "Перед",
+  "gui.simplyadditions.side.back": "Зад",
+  "gui.simplyadditions.side.left": "Лево",
+  "gui.simplyadditions.side.right": "Право",
+
+  "gui.simplyadditions.dir.north": "Север",
+  "gui.simplyadditions.dir.south": "Юг",
+  "gui.simplyadditions.dir.east": "Восток",
+  "gui.simplyadditions.dir.west": "Запад",
+  "gui.simplyadditions.dir.up": "Верх",
+  "gui.simplyadditions.dir.down": "Низ",
+
+  "gui.simplyadditions.filter.subtitle": "Фильтр извлечения — %s",
+  "gui.simplyadditions.filter.blacklist": "Чёрный список",
+  "gui.simplyadditions.filter.whitelist": "Белый список",
+  "gui.simplyadditions.filter.clear": "Сброс",
+
+  "message.simplyadditions.conduit.mode_extract": "Кондуит (%s): ИЗВЛЕЧЕНИЕ (ПКМ — фильтр)",
+  "message.simplyadditions.conduit.mode_insert": "Кондуит (%s): ВВОД",
+  "message.simplyadditions.conduit.no_endpoint": "С этой стороны нет подходящего блока",
+
+  "tooltip.simplyadditions.tier": "Тир %s",
+  "tooltip.simplyadditions.alloy_tier": "Сплав тира %s",
+  "tooltip.simplyadditions.alloy.ferro_flux": "Проводящий сплав железа, меди и редстоуна",
+  "tooltip.simplyadditions.alloy.void_gold": "Эндер-золотой сплав для тяжёлой логистики",
+  "tooltip.simplyadditions.alloy.simplyrium": "Эндгейм-сплав незерита, эха и звезды Незера",
+  "tooltip.simplyadditions.wrench.conduit": "ПКМ по трубе: переключить ИЗВЛЕЧЕНИЕ / ВВОД",
+  "tooltip.simplyadditions.wrench.cell": "Shift + ПКМ по энергоблоку: снять с сохранением FE",
+
+  "tooltip.simplyadditions.buffer": "Буфер: %s FE",
+  "tooltip.simplyadditions.consumption": "Потребление: %s FE/t",
+  "tooltip.simplyadditions.generation": "Выработка: %s FE/t",
+  "tooltip.simplyadditions.enrichment.time": "Время операции: 60 тиков (3.0 сек)",
+
+  "tooltip.simplyadditions.assembler.max_power": "Макс. потребление: %s FE/t",
+  "tooltip.simplyadditions.assembler.speed": "Скорость сборки: %s",
+  "tooltip.simplyadditions.assembler.hint": "Выполняет рецепты сборщика Тира 1..%s",
+
+  "tooltip.simplyadditions.cell.stored": "Энергия: %s / %s FE (%s%%)",
+  "tooltip.simplyadditions.cell.transfer": "Передача: %s FE/t",
+  "tooltip.simplyadditions.cell.retains": "Сохраняет FE и стороны при разрушении",
+
+  "tooltip.simplyadditions.conduit.rate": "Поток: %s",
+  "tooltip.simplyadditions.conduit.item_rate": "Скорость: %s шт. / %s тик(ов)",
+  "tooltip.simplyadditions.conduit.mekanism": "Поддержка химикатов Mekanism (soft dep)",
+  "tooltip.simplyadditions.conduit.hint": "Shift+ПКМ / Ключ: извлечение | ПКМ: фильтр",
+
+  "tooltip.simplyadditions.accelerator.area": "Макс. зона: R%s (%s×%s×%s, Y: %s..+%s)",
+  "tooltip.simplyadditions.accelerator.dimensions": "Зона: %s×%s×%s (Y: %s..+%s)",
+  "tooltip.simplyadditions.accelerator.interval": "Интервал: %s тиков (%s сек)",
+  "tooltip.simplyadditions.accelerator.geodes": "Жеоды: до %s стад. кристаллов / цикл",
+  "tooltip.simplyadditions.accelerator.usage": "Макс. потребление: %s FE/t",
+  "tooltip.simplyadditions.accelerator.targets": "Ускоряет культуры, саженцы и жеоды (GeOre, аметист)",
+  "tooltip.simplyadditions.coal.efficiency": "КПД топлива: %s",
+  "tooltip.simplyadditions.solar.note": "Передаёт FE вниз и по сторонам",
+
+  "tooltip.simplyadditions.energy_stored": "%s / %s FE",
+  "tooltip.simplyadditions.energy_consumption": "Потребление: %s FE/t",
+  "tooltip.simplyadditions.energy_generation": "Выработка: %s FE/t",
+  "tooltip.simplyadditions.burn_remaining": "Осталось: %s сек",
+  "tooltip.simplyadditions.idle": "Ожидание (добавьте топливо)"
+}

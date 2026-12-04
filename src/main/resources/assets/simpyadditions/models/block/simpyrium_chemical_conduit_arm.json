@@ -1,6 +1,0 @@
-{
-  "parent": "simpyadditions:block/conduit_arm_base",
-  "textures": {
-    "pipe": "simpyadditions:block/conduit_simpyrium_chemical"
-  }
-}

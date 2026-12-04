@@ -1,0 +1,26 @@
+{
+  "type": "simplyadditions:assembler",
+  "required_tier": 2,
+  "energy_cost": 160000,
+  "process_time": 200,
+  "pattern": [
+    "PPP",
+    "ACA",
+    "PPP"
+  ],
+  "key": {
+    "P": {
+      "item": "simplyadditions:ferro_flux_item_conduit"
+    },
+    "A": {
+      "item": "simplyadditions:void_gold_alloy"
+    },
+    "C": {
+      "item": "minecraft:hopper"
+    }
+  },
+  "result": {
+    "id": "simplyadditions:void_gold_item_conduit",
+    "count": 8
+  }
+}

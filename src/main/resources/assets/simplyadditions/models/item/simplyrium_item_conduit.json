@@ -1,0 +1,6 @@
+{
+  "parent": "simplyadditions:block/conduit_item_base",
+  "textures": {
+    "pipe": "simplyadditions:block/conduit_simplyrium_item"
+  }
+}

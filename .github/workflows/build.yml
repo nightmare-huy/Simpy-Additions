@@ -37,20 +37,20 @@ jobs:
 
       - name: Verify built JAR contents
         run: |
-          JAR=$(ls -1 build/libs/simpyadditions-*.jar | grep -vE '(-sources|-javadoc)\.jar$' | head -n 1)
+          JAR=$(ls -1 build/libs/simply-additions-*.jar | grep -vE '(-sources|-javadoc)\.jar$' | head -n 1)
           echo "Found JAR: $JAR"
           test -f "$JAR"
           jar tf "$JAR" | grep -q "META-INF/neoforge.mods.toml"
-          jar tf "$JAR" | grep -q "simpyadditions.png"
-          jar tf "$JAR" | grep -q "com/simpy/simpyadditions/SimpyAdditions.class"
-          jar tf "$JAR" | grep -q "assets/simpyadditions/lang/en_us.json"
-          jar tf "$JAR" | grep -q "assets/simpyadditions/lang/ru_ru.json"
-          jar tf "$JAR" | grep -q "com/simpy/simpyadditions/compat/jei/SimpyJeiPlugin.class"
-          jar tf "$JAR" | grep -q "data/simpyadditions/recipe/basic_assembler.json"
-          jar tf "$JAR" | grep -q "data/simpyadditions/recipe/assembler/supreme_growth_accelerator.json"
-          ! jar tf "$JAR" | grep -qx "data/simpyadditions/recipe/supreme_growth_accelerator.json"
-          jar tf "$JAR" | grep -q "data/simpyadditions/loot_table/blocks/supreme_growth_accelerator.json"
-          jar tf "$JAR" | grep -q "data/simpyadditions/loot_table/blocks/ultimate_assembler.json"
+          jar tf "$JAR" | grep -q "simplyadditions.png"
+          jar tf "$JAR" | grep -q "com/nightmare/simplyadditions/SimplyAdditions.class"
+          jar tf "$JAR" | grep -q "assets/simplyadditions/lang/en_us.json"
+          jar tf "$JAR" | grep -q "assets/simplyadditions/lang/ru_ru.json"
+          jar tf "$JAR" | grep -q "com/nightmare/simplyadditions/compat/jei/SimplyJeiPlugin.class"
+          jar tf "$JAR" | grep -q "data/simplyadditions/recipe/basic_assembler.json"
+          jar tf "$JAR" | grep -q "data/simplyadditions/recipe/assembler/supreme_growth_accelerator.json"
+          ! jar tf "$JAR" | grep -qx "data/simplyadditions/recipe/supreme_growth_accelerator.json"
+          jar tf "$JAR" | grep -q "data/simplyadditions/loot_table/blocks/supreme_growth_accelerator.json"
+          jar tf "$JAR" | grep -q "data/simplyadditions/loot_table/blocks/ultimate_assembler.json"
           ls -lh "$JAR"
 
       - name: Run NeoForge 1.21.1 headless GameTest sandbox
@@ -61,10 +61,10 @@ jobs:
           LOG="run/logs/latest.log"
           test -f "$LOG"
 
-          grep -q "Simpy Additions initialized\." "$LOG"
+          grep -q "Simply Additions initialized\." "$LOG"
           grep -qE "All 15 required tests passed" "$LOG"
 
-          SUMMARY=$(grep -E 'Simpy Additions initialized|Running test batch|All [0-9]+ required tests passed' "$LOG" | tr '\n' ' | ')
+          SUMMARY=$(grep -E 'Simply Additions initialized|Running test batch|All [0-9]+ required tests passed' "$LOG" | tr '\n' ' | ')
           echo "::notice title=NeoForge 1.21.1 GameTest Summary::$SUMMARY"
 
           {
@@ -73,7 +73,7 @@ jobs:
             echo "**Status:** All 15 required GameTests passed"
             echo ""
             echo '```text'
-            grep -E 'Simpy Additions initialized|Running test batch|All [0-9]+ required tests passed' "$LOG"
+            grep -E 'Simply Additions initialized|Running test batch|All [0-9]+ required tests passed' "$LOG"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
@@ -81,9 +81,9 @@ jobs:
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: simpyadditions-1.21.1-neoforge-jar
+          name: simply-additions-1.21.1-neoforge-jar
           path: |
-            build/libs/simpyadditions-*.jar
+            build/libs/simply-additions-*.jar
             !build/libs/*-sources.jar
             !build/libs/*-javadoc.jar
           if-no-files-found: error

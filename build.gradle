@@ -37,7 +37,7 @@ repositories {
 }
 
 base {
-    archivesName = mod_id
+    archivesName = 'simply-additions'
 }
 
 // Minecraft 1.21.1 targets Java 21
@@ -59,8 +59,8 @@ neoForge {
 
         screenshotClient {
             client()
-            systemProperty 'simpyadditions.captureScreenshots', 'true'
-            systemProperty 'simpyadditions.screenshotDir', file('docs/screenshots').getAbsolutePath()
+            systemProperty 'simplyadditions.captureScreenshots', 'true'
+            systemProperty 'simplyadditions.screenshotDir', file('docs/screenshots').getAbsolutePath()
             programArguments.addAll '--width', '1280', '--height', '720'
         }
 

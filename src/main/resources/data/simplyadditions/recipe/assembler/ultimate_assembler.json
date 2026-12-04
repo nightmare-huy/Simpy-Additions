@@ -1,0 +1,29 @@
+{
+  "type": "simplyadditions:assembler",
+  "required_tier": 2,
+  "energy_cost": 480000,
+  "process_time": 300,
+  "pattern": [
+    "ADA",
+    "EME",
+    "ADA"
+  ],
+  "key": {
+    "A": {
+      "item": "simplyadditions:void_gold_alloy"
+    },
+    "D": {
+      "item": "minecraft:diamond_block"
+    },
+    "E": {
+      "item": "minecraft:ender_eye"
+    },
+    "M": {
+      "item": "simplyadditions:advanced_assembler"
+    }
+  },
+  "result": {
+    "id": "simplyadditions:ultimate_assembler",
+    "count": 1
+  }
+}

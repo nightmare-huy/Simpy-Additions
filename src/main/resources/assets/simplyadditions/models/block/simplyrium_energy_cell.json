@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "simplyadditions:block/simplyrium_energy_cell_top",
+    "front": "simplyadditions:block/simplyrium_energy_cell_front",
+    "side": "simplyadditions:block/simplyrium_energy_cell_side"
+  }
+}

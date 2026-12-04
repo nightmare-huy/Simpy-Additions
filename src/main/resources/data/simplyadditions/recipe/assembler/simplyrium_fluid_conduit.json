@@ -1,0 +1,26 @@
+{
+  "type": "simplyadditions:assembler",
+  "required_tier": 3,
+  "energy_cost": 1200000,
+  "process_time": 360,
+  "pattern": [
+    "PPP",
+    "ACA",
+    "PPP"
+  ],
+  "key": {
+    "P": {
+      "item": "simplyadditions:void_gold_fluid_conduit"
+    },
+    "A": {
+      "item": "simplyadditions:simplyrium_alloy"
+    },
+    "C": {
+      "item": "minecraft:bucket"
+    }
+  },
+  "result": {
+    "id": "simplyadditions:simplyrium_fluid_conduit",
+    "count": 8
+  }
+}

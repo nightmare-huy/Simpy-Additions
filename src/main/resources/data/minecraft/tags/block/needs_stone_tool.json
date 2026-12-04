@@ -1,8 +1,8 @@
 {
   "replace": false,
   "values": [
-    "simpyadditions:basic_growth_accelerator",
-    "simpyadditions:basic_coal_generator",
-    "simpyadditions:basic_solar_panel"
+    "simplyadditions:basic_growth_accelerator",
+    "simplyadditions:basic_coal_generator",
+    "simplyadditions:basic_solar_panel"
   ]
 }

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "simplyadditions:block/supreme_growth_accelerator_top",
+    "bottom": "simplyadditions:block/supreme_growth_accelerator_bottom",
+    "side": "simplyadditions:block/supreme_growth_accelerator_side"
+  }
+}

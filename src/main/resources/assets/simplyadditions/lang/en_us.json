@@ -1,0 +1,163 @@
+{
+  "itemGroup.simplyadditions": "Simply Additions",
+
+  "item.simplyadditions.ferro_flux_alloy": "Ferro-Flux Alloy",
+  "item.simplyadditions.void_gold_alloy": "Void-Gold Alloy",
+  "item.simplyadditions.simplyrium_alloy": "Simplyrium Alloy",
+  "item.simplyadditions.simply_wrench": "Simply Wrench",
+
+  "block.simplyadditions.enrichment_chamber": "Enrichment Chamber",
+
+  "block.simplyadditions.basic_assembler": "Basic Simply Assembler",
+  "block.simplyadditions.advanced_assembler": "Advanced Simply Assembler",
+  "block.simplyadditions.ultimate_assembler": "Ultimate Simply Assembler",
+
+  "block.simplyadditions.ferro_flux_energy_cell": "Ferro-Flux Energy Cell",
+  "block.simplyadditions.void_gold_energy_cell": "Void-Gold Energy Cell",
+  "block.simplyadditions.simplyrium_energy_cell": "Simplyrium Energy Cell",
+
+  "block.simplyadditions.ferro_flux_energy_conduit": "Ferro-Flux Energy Conduit",
+  "block.simplyadditions.void_gold_energy_conduit": "Void-Gold Energy Conduit",
+  "block.simplyadditions.simplyrium_energy_conduit": "Simplyrium Energy Conduit",
+
+  "block.simplyadditions.ferro_flux_item_conduit": "Ferro-Flux Item Conduit",
+  "block.simplyadditions.void_gold_item_conduit": "Void-Gold Item Conduit",
+  "block.simplyadditions.simplyrium_item_conduit": "Simplyrium Item Conduit",
+
+  "block.simplyadditions.ferro_flux_fluid_conduit": "Ferro-Flux Fluid Conduit",
+  "block.simplyadditions.void_gold_fluid_conduit": "Void-Gold Fluid Conduit",
+  "block.simplyadditions.simplyrium_fluid_conduit": "Simplyrium Fluid Conduit",
+
+  "block.simplyadditions.ferro_flux_chemical_conduit": "Ferro-Flux Chemical Conduit",
+  "block.simplyadditions.void_gold_chemical_conduit": "Void-Gold Chemical Conduit",
+  "block.simplyadditions.simplyrium_chemical_conduit": "Simplyrium Chemical Conduit",
+
+  "block.simplyadditions.basic_growth_accelerator": "Basic Growth Accelerator",
+  "block.simplyadditions.advanced_growth_accelerator": "Advanced Growth Accelerator",
+  "block.simplyadditions.elite_growth_accelerator": "Elite Growth Accelerator",
+  "block.simplyadditions.ultimate_growth_accelerator": "Ultimate Growth Accelerator",
+  "block.simplyadditions.supreme_growth_accelerator": "Simply Supreme Growth Accelerator",
+
+  "block.simplyadditions.basic_coal_generator": "Basic Coal Generator",
+  "block.simplyadditions.advanced_coal_generator": "Advanced Coal Generator",
+  "block.simplyadditions.elite_coal_generator": "Elite Coal Generator",
+  "block.simplyadditions.ultimate_coal_generator": "Ultimate Coal Generator",
+  "block.simplyadditions.supreme_coal_generator": "Simply Supreme Coal Generator",
+
+  "block.simplyadditions.basic_solar_panel": "Basic Solar Panel",
+  "block.simplyadditions.advanced_solar_panel": "Advanced Solar Panel",
+  "block.simplyadditions.elite_solar_panel": "Elite Solar Panel",
+  "block.simplyadditions.ultimate_solar_panel": "Ultimate Solar Panel",
+  "block.simplyadditions.supreme_solar_panel": "Simply Supreme Solar Panel",
+
+  "gui.simplyadditions.radius_value": "Radius: %s (%sx%s)",
+  "gui.simplyadditions.show_area": "Show Area: %s",
+  "gui.simplyadditions.redstone_mode": "Redstone: %s",
+  "gui.simplyadditions.state.on": "ON",
+  "gui.simplyadditions.state.off": "OFF",
+  "gui.simplyadditions.redstone.always_active": "Always",
+  "gui.simplyadditions.redstone.high_signal": "High",
+  "gui.simplyadditions.redstone.low_signal": "Low",
+
+  "gui.simplyadditions.output_label": "Output:",
+  "gui.simplyadditions.efficiency_label": "Efficiency:",
+  "gui.simplyadditions.fuel_label": "Fuel",
+  "gui.simplyadditions.energy_tooltip": "%s / %s FE",
+
+  "gui.simplyadditions.solar.status.active": "Daylight Active",
+  "gui.simplyadditions.solar.status.blocked": "Blocked",
+  "gui.simplyadditions.solar.status.night": "Blocked (Night)",
+  "gui.simplyadditions.solar.status.raining": "Blocked (Rain)",
+  "gui.simplyadditions.solar.status.no_skylight": "Blocked (No Sky)",
+  "gui.simplyadditions.solar.output": "+%s FE/t",
+
+  "gui.simplyadditions.enrichment.inputs": "Inputs",
+  "gui.simplyadditions.enrichment.output": "Output",
+  "gui.simplyadditions.enrichment.working": "Smelting...",
+  "gui.simplyadditions.enrichment.idle": "Idle",
+
+  "gui.simplyadditions.assembler.grid": "3x3 Grid",
+  "gui.simplyadditions.assembler.tier_info": "Tier %s • %s",
+  "gui.simplyadditions.assembler.working": "Assembling...",
+  "gui.simplyadditions.assembler.no_power": "Paused (No FE)",
+  "gui.simplyadditions.assembler.tier_required": "Need Tier %s!",
+  "gui.simplyadditions.assembler.output_full": "Output Full",
+  "gui.simplyadditions.assembler.idle": "Idle",
+  "gui.simplyadditions.assembler.jei_hint": "Click to view recipes in JEI",
+
+  "gui.simplyadditions.jei.assembler_title": "Simply Assembler",
+  "gui.simplyadditions.jei.required_tier": "Tier %s",
+  "gui.simplyadditions.jei.energy_cost": "Energy: %s FE",
+
+  "gui.simplyadditions.cell.stored_label": "Stored Energy:",
+  "gui.simplyadditions.cell.io_rate_label": "Max Transfer:",
+  "gui.simplyadditions.cell.sides_header": "Sides",
+  "gui.simplyadditions.cell.click_cycle": "Click to cycle mode",
+  "gui.simplyadditions.side_mode.input": "Mode: Input",
+  "gui.simplyadditions.side_mode.output": "Mode: Output",
+  "gui.simplyadditions.side_mode.disabled": "Mode: Disabled",
+
+  "gui.simplyadditions.side.up": "Top",
+  "gui.simplyadditions.side.down": "Bottom",
+  "gui.simplyadditions.side.front": "Front",
+  "gui.simplyadditions.side.back": "Back",
+  "gui.simplyadditions.side.left": "Left",
+  "gui.simplyadditions.side.right": "Right",
+
+  "gui.simplyadditions.dir.north": "North",
+  "gui.simplyadditions.dir.south": "South",
+  "gui.simplyadditions.dir.east": "East",
+  "gui.simplyadditions.dir.west": "West",
+  "gui.simplyadditions.dir.up": "Up",
+  "gui.simplyadditions.dir.down": "Down",
+
+  "gui.simplyadditions.filter.subtitle": "Extract Filter — %s",
+  "gui.simplyadditions.filter.blacklist": "Mode: Blacklist",
+  "gui.simplyadditions.filter.whitelist": "Mode: Whitelist",
+  "gui.simplyadditions.filter.clear": "Clear",
+
+  "message.simplyadditions.conduit.mode_extract": "Conduit (%s): EXTRACT (Right-click for filter)",
+  "message.simplyadditions.conduit.mode_insert": "Conduit (%s): INSERT",
+  "message.simplyadditions.conduit.no_endpoint": "No compatible container on that side",
+
+  "tooltip.simplyadditions.tier": "Tier %s",
+  "tooltip.simplyadditions.alloy_tier": "Alloy Tier %s",
+  "tooltip.simplyadditions.alloy.ferro_flux": "Conductive iron-copper-redstone alloy",
+  "tooltip.simplyadditions.alloy.void_gold": "Ender-infused gilded alloy for heavy logistics",
+  "tooltip.simplyadditions.alloy.simplyrium": "Endgame sculk-netherite starlight alloy",
+  "tooltip.simplyadditions.wrench.conduit": "Right-click conduit arm: toggle EXTRACT / INSERT",
+  "tooltip.simplyadditions.wrench.cell": "Shift + Right-click Energy Cell: dismantle keeping FE",
+
+  "tooltip.simplyadditions.buffer": "Buffer: %s FE",
+  "tooltip.simplyadditions.consumption": "Consumption: %s FE/t",
+  "tooltip.simplyadditions.generation": "Generation: %s FE/t",
+  "tooltip.simplyadditions.enrichment.time": "Operation Time: 60 ticks (3.0s)",
+
+  "tooltip.simplyadditions.assembler.max_power": "Max Power: %s FE/t",
+  "tooltip.simplyadditions.assembler.speed": "Assembly Speed: %s",
+  "tooltip.simplyadditions.assembler.hint": "Crafts Tier 1..%s Assembler recipes",
+
+  "tooltip.simplyadditions.cell.stored": "Energy: %s / %s FE (%s%%)",
+  "tooltip.simplyadditions.cell.transfer": "Transfer: %s FE/t",
+  "tooltip.simplyadditions.cell.retains": "Retains FE & side config when broken",
+
+  "tooltip.simplyadditions.conduit.rate": "Throughput: %s",
+  "tooltip.simplyadditions.conduit.item_rate": "Speed: %s items / %s tick(s)",
+  "tooltip.simplyadditions.conduit.mekanism": "Supports Mekanism unified chemicals (soft dep)",
+  "tooltip.simplyadditions.conduit.hint": "Shift+RMB / Wrench: toggle EXTRACT | RMB: Filter",
+
+  "tooltip.simplyadditions.accelerator.area": "Max Zone: R%s (%sx%sx%s, Y: %s..+%s)",
+  "tooltip.simplyadditions.accelerator.dimensions": "Active Zone: %sx%sx%s (Y: %s..+%s)",
+  "tooltip.simplyadditions.accelerator.interval": "Interval: %s ticks (%ss)",
+  "tooltip.simplyadditions.accelerator.geodes": "Geodes: up to %s crystal stage(s) / cycle",
+  "tooltip.simplyadditions.accelerator.usage": "Max Consumption: %s FE/t",
+  "tooltip.simplyadditions.accelerator.targets": "Boosts crops, saplings & budding geodes (GeOre, Amethyst)",
+  "tooltip.simplyadditions.coal.efficiency": "Fuel Efficiency: %s",
+  "tooltip.simplyadditions.solar.note": "Outputs FE down and to sides",
+
+  "tooltip.simplyadditions.energy_stored": "%s / %s FE",
+  "tooltip.simplyadditions.energy_consumption": "Consumption: %s FE/t",
+  "tooltip.simplyadditions.energy_generation": "Generation: %s FE/t",
+  "tooltip.simplyadditions.burn_remaining": "Burn time: %ss",
+  "tooltip.simplyadditions.idle": "Idle (insert solid fuel)"
+}

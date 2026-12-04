@@ -1,0 +1,7 @@
+{
+  "parent": "simplyadditions:block/conduit_arm_collar_base",
+  "textures": {
+    "pipe": "simplyadditions:block/conduit_simplyrium_fluid",
+    "collar": "simplyadditions:block/conduit_collar_extract"
+  }
+}

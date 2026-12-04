@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/orientable",
-  "textures": {
-    "top": "simpyadditions:block/basic_assembler_top",
-    "front": "simpyadditions:block/basic_assembler_front",
-    "side": "simpyadditions:block/basic_assembler_side"
-  }
-}

@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/cube_bottom_top",
-  "textures": {
-    "top": "simpyadditions:block/elite_growth_accelerator_top_active",
-    "bottom": "simpyadditions:block/elite_growth_accelerator_bottom",
-    "side": "simpyadditions:block/elite_growth_accelerator_side_active"
-  }
-}

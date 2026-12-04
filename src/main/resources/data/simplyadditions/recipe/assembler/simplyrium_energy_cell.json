@@ -1,0 +1,29 @@
+{
+  "type": "simplyadditions:assembler",
+  "required_tier": 3,
+  "energy_cost": 3600000,
+  "process_time": 540,
+  "pattern": [
+    "ANA",
+    "DCD",
+    "ANA"
+  ],
+  "key": {
+    "A": {
+      "item": "simplyadditions:simplyrium_alloy"
+    },
+    "N": {
+      "item": "minecraft:nether_star"
+    },
+    "D": {
+      "item": "minecraft:diamond_block"
+    },
+    "C": {
+      "item": "simplyadditions:void_gold_energy_cell"
+    }
+  },
+  "result": {
+    "id": "simplyadditions:simplyrium_energy_cell",
+    "count": 1
+  }
+}

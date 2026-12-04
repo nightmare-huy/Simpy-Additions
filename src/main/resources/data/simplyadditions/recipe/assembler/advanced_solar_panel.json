@@ -1,0 +1,32 @@
+{
+  "type": "simplyadditions:assembler",
+  "required_tier": 1,
+  "energy_cost": 45000,
+  "process_time": 120,
+  "pattern": [
+    "LDL",
+    "AMA",
+    "GAG"
+  ],
+  "key": {
+    "A": {
+      "item": "simplyadditions:ferro_flux_alloy"
+    },
+    "G": {
+      "item": "minecraft:gold_ingot"
+    },
+    "L": {
+      "item": "minecraft:lapis_block"
+    },
+    "D": {
+      "item": "minecraft:daylight_detector"
+    },
+    "M": {
+      "item": "simplyadditions:basic_solar_panel"
+    }
+  },
+  "result": {
+    "id": "simplyadditions:advanced_solar_panel",
+    "count": 1
+  }
+}

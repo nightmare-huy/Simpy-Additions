@@ -1,0 +1,29 @@
+{
+  "type": "simplyadditions:assembler",
+  "required_tier": 3,
+  "energy_cost": 2000000,
+  "process_time": 420,
+  "pattern": [
+    "ANA",
+    "NMN",
+    "ABA"
+  ],
+  "key": {
+    "A": {
+      "item": "simplyadditions:simplyrium_alloy"
+    },
+    "N": {
+      "item": "minecraft:netherite_ingot"
+    },
+    "B": {
+      "item": "minecraft:blast_furnace"
+    },
+    "M": {
+      "item": "simplyadditions:elite_coal_generator"
+    }
+  },
+  "result": {
+    "id": "simplyadditions:ultimate_coal_generator",
+    "count": 1
+  }
+}
