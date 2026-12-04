@@ -9,6 +9,7 @@ import com.simpy.simpyadditions.util.AreaPreviewTracker;
 import com.simpy.simpyadditions.util.MachineTier;
 import com.simpy.simpyadditions.util.RedstoneMode;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -16,7 +17,10 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
@@ -24,8 +28,11 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.AmethystClusterBlock;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.BonemealableBlock;
+import net.minecraft.world.level.block.BuddingAmethystBlock;
 import net.minecraft.world.level.block.CactusBlock;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.DoublePlantBlock;
@@ -72,6 +79,20 @@ public class GrowthAcceleratorBlockEntity extends BlockEntity implements MenuPro
     private static final int VERTICAL_MIN_OFFSET = -1;
     private static final int VERTICAL_MAX_OFFSET = 2;
     private static final int MAX_PARTICLES_PER_CYCLE = 10;
+    private static final int MAX_BUDDING_TICK_ATTEMPTS = 5;
+    private static final Direction[] DIRECTIONS = Direction.values();
+
+    /**
+     * Soft-compatibility block tags for budding geodes/crystals (GeOre {@code geore:budding_geore},
+     * NeoForge common {@code c:budding_blocks} covering GeOre, vanilla amethyst, AE2 Certus Quartz,
+     * etc., and {@code c:clusters} to skip already fully grown crystal clusters).
+     */
+    public static final TagKey<Block> GEORE_BUDDING_BLOCKS =
+            BlockTags.create(ResourceLocation.fromNamespaceAndPath("geore", "budding_geore"));
+    public static final TagKey<Block> COMMON_BUDDING_BLOCKS =
+            BlockTags.create(ResourceLocation.fromNamespaceAndPath("c", "budding_blocks"));
+    public static final TagKey<Block> COMMON_CLUSTERS =
+            BlockTags.create(ResourceLocation.fromNamespaceAndPath("c", "clusters"));
 
     private static final String TAG_ENERGY = "Energy";
     private static final String TAG_RADIUS = "Radius";
@@ -187,6 +208,26 @@ public class GrowthAcceleratorBlockEntity extends BlockEntity implements MenuPro
             }
 
             Block targetBlock = targetState.getBlock();
+
+            // Budding geodes (GeOre BuddingGeoreBlock, vanilla BuddingAmethystBlock, #c:budding_blocks)
+            if (isBuddingGeode(targetState, targetBlock)) {
+                BlockPos targetPos = mutablePos.immutable();
+                BlockPos grownPos = tryGrowBuddingBlock(level, targetPos, targetState, targetBlock, random);
+                if (grownPos != null && particlesSpawned < MAX_PARTICLES_PER_CYCLE && random.nextFloat() < 0.50f) {
+                    level.sendParticles(
+                            ParticleTypes.HAPPY_VILLAGER,
+                            grownPos.getX() + 0.5,
+                            grownPos.getY() + 0.5,
+                            grownPos.getZ() + 0.5,
+                            2,
+                            0.25, 0.25, 0.25,
+                            0.01
+                    );
+                    particlesSpawned++;
+                }
+                continue;
+            }
+
             if (!isPotentialPlant(targetBlock)) {
                 continue;
             }
@@ -207,6 +248,74 @@ public class GrowthAcceleratorBlockEntity extends BlockEntity implements MenuPro
                 }
             }
         }
+    }
+
+    /**
+     * Returns {@code true} for vanilla budding amethyst, all GeOre {@code BuddingGeoreBlock}
+     * variants (which extend {@link BuddingAmethystBlock} and belong to {@code #geore:budding_geore}
+     * and {@code #c:budding_blocks}), and other modded budding crystal blocks tagged with
+     * {@code #c:budding_blocks}.
+     */
+    public static boolean isBuddingGeode(BlockState state, Block block) {
+        return block instanceof BuddingAmethystBlock
+                || state.is(GEORE_BUDDING_BLOCKS)
+                || state.is(COMMON_BUDDING_BLOCKS);
+    }
+
+    private static boolean hasGrowableAmethystFace(ServerLevel level, BlockPos pos) {
+        for (Direction dir : DIRECTIONS) {
+            BlockState neighbor = level.getBlockState(pos.relative(dir));
+            if (BuddingAmethystBlock.canClusterGrowAtState(neighbor)) {
+                return true;
+            }
+            if (neighbor.getBlock() instanceof AmethystClusterBlock
+                    && !neighbor.is(Blocks.AMETHYST_CLUSTER)
+                    && !neighbor.is(COMMON_CLUSTERS)
+                    && neighbor.hasProperty(AmethystClusterBlock.FACING)
+                    && neighbor.getValue(AmethystClusterBlock.FACING) == dir) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Triggers up to {@link #MAX_BUDDING_TICK_ATTEMPTS} standard {@code randomTick} calls on a
+     * budding geode block, stopping immediately once a crystal sprouts/advances or the budding
+     * block itself changes state. Respects mod balancing configs (such as GeOre's
+     * {@code geore-common.toml} per-ore growth rates) without mixins or hard dependencies.
+     *
+     * @return the {@link BlockPos} where growth occurred (for particle spawning), or {@code null}
+     */
+    @Nullable
+    private static BlockPos tryGrowBuddingBlock(ServerLevel level, BlockPos pos, BlockState state, Block block, RandomSource random) {
+        if (block instanceof BuddingAmethystBlock && !hasGrowableAmethystFace(level, pos)) {
+            return null;
+        }
+
+        BlockState[] beforeNeighbors = new BlockState[DIRECTIONS.length];
+        for (int i = 0; i < DIRECTIONS.length; i++) {
+            beforeNeighbors[i] = level.getBlockState(pos.relative(DIRECTIONS[i]));
+        }
+
+        for (int attempt = 0; attempt < MAX_BUDDING_TICK_ATTEMPTS; attempt++) {
+            BlockState currentState = level.getBlockState(pos);
+            if (currentState != state) {
+                return pos;
+            }
+            currentState.randomTick(level, pos, random);
+            for (int i = 0; i < DIRECTIONS.length; i++) {
+                BlockPos neighborPos = pos.relative(DIRECTIONS[i]);
+                if (level.getBlockState(neighborPos) != beforeNeighbors[i]) {
+                    return neighborPos;
+                }
+            }
+            if (level.getBlockState(pos) != state) {
+                return pos;
+            }
+        }
+
+        return null;
     }
 
     private static boolean isPotentialPlant(Block block) {

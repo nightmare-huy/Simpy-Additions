@@ -37,6 +37,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.AmethystClusterBlock;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.FarmBlock;
@@ -778,6 +779,86 @@ public final class SimpyAdditionsGameTests {
                             && AssemblerTier.ADVANCED.getSpeedMultiplier() == 2.5
                             && AssemblerTier.ULTIMATE.getSpeedMultiplier() == 6.0,
                     "Assembler speed multipliers mismatch");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 80)
+    public static void growthAcceleratorAcceleratesBuddingGeodes(GameTestHelper helper) {
+        // Verify budding-geode detection & soft-dep tag keys (GeOre + NeoForge common tags)
+        helper.assertTrue(
+                GrowthAcceleratorBlockEntity.isBuddingGeode(Blocks.BUDDING_AMETHYST.defaultBlockState(), Blocks.BUDDING_AMETHYST),
+                "Expected vanilla Budding Amethyst (superclass of GeOre BuddingGeoreBlock) to be recognized"
+        );
+        helper.assertTrue(
+                !GrowthAcceleratorBlockEntity.isBuddingGeode(Blocks.AMETHYST_BLOCK.defaultBlockState(), Blocks.AMETHYST_BLOCK),
+                "Plain Amethyst Block must not be treated as a budding geode"
+        );
+        helper.assertTrue(
+                GrowthAcceleratorBlockEntity.GEORE_BUDDING_BLOCKS.location().equals(ResourceLocation.fromNamespaceAndPath("geore", "budding_geore")),
+                "Expected geore:budding_geore tag key"
+        );
+        helper.assertTrue(
+                GrowthAcceleratorBlockEntity.COMMON_BUDDING_BLOCKS.location().equals(ResourceLocation.fromNamespaceAndPath("c", "budding_blocks")),
+                "Expected c:budding_blocks tag key"
+        );
+        helper.assertTrue(
+                GrowthAcceleratorBlockEntity.COMMON_CLUSTERS.location().equals(ResourceLocation.fromNamespaceAndPath("c", "clusters")),
+                "Expected c:clusters tag key"
+        );
+
+        // Clear workspace to air
+        for (int x = 0; x < 7; x++) {
+            for (int y = 0; y < 5; y++) {
+                for (int z = 0; z < 7; z++) {
+                    helper.setBlock(new BlockPos(x, y, z), Blocks.AIR);
+                }
+            }
+        }
+
+        // Supreme Growth Accelerator (interval = 5t) at center (3, 2, 3), radius = 2
+        BlockPos accRel = new BlockPos(3, 2, 3);
+        helper.setBlock(accRel, ModBlocks.SUPREME_GROWTH_ACCELERATOR.get());
+        GrowthAcceleratorBlockEntity be = (GrowthAcceleratorBlockEntity) helper.getBlockEntity(accRel);
+        be.setRadius(2);
+        be.getEnergyStorage().setEnergy(2_000_000);
+
+        // Two open Budding Amethyst blocks (same BuddingAmethystBlock.randomTick mechanism as GeOre BuddingGeoreBlock)
+        BlockPos budLeft = new BlockPos(1, 2, 3);
+        BlockPos budRight = new BlockPos(5, 2, 3);
+        helper.setBlock(budLeft, Blocks.BUDDING_AMETHYST);
+        helper.setBlock(budRight, Blocks.BUDDING_AMETHYST);
+
+        // One already-finished Budding Amethyst surrounded by full clusters on all 6 faces
+        BlockPos budFull = new BlockPos(3, 2, 1);
+        helper.setBlock(budFull, Blocks.BUDDING_AMETHYST);
+        for (Direction dir : Direction.values()) {
+            helper.setBlock(
+                    budFull.relative(dir),
+                    Blocks.AMETHYST_CLUSTER.defaultBlockState().setValue(AmethystClusterBlock.FACING, dir)
+            );
+        }
+
+        // After 60 ticks (~12 cycles * 2 blocks * up to 5 randomTick attempts), buds must sprout cleanly
+        helper.runAfterDelay(60, () -> {
+            int grownFaces = 0;
+            for (BlockPos budPos : List.of(budLeft, budRight)) {
+                for (Direction dir : Direction.values()) {
+                    BlockState neighbor = helper.getBlockState(budPos.relative(dir));
+                    if (neighbor.getBlock() instanceof AmethystClusterBlock) {
+                        grownFaces++;
+                    }
+                }
+            }
+            helper.assertTrue(grownFaces > 0, "Expected Growth Accelerator to sprout crystal buds on budding geodes, grownFaces=0");
+
+            for (Direction dir : Direction.values()) {
+                BlockState fullNeighbor = helper.getBlockState(budFull.relative(dir));
+                helper.assertTrue(
+                        fullNeighbor.is(Blocks.AMETHYST_CLUSTER) && fullNeighbor.getValue(AmethystClusterBlock.FACING) == dir,
+                        "Fully grown cluster face " + dir + " must remain intact"
+                );
+            }
             helper.succeed();
         });
     }

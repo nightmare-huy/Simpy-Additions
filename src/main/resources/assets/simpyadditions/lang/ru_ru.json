@@ -149,6 +149,7 @@
   "tooltip.simpyadditions.accelerator.area": "Макс. радиус: %s (%sx%s, Y: -1..+2)",
   "tooltip.simpyadditions.accelerator.interval": "Интервал: %s тиков (%s сек)",
   "tooltip.simpyadditions.accelerator.usage": "Макс. потребление: %s FE/t",
+  "tooltip.simpyadditions.accelerator.targets": "Ускоряет культуры, саженцы и жеоды (GeOre, аметист)",
   "tooltip.simpyadditions.coal.efficiency": "КПД топлива: %s",
   "tooltip.simpyadditions.solar.note": "Передаёт FE вниз и по сторонам",
 

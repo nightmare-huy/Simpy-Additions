@@ -109,6 +109,8 @@ public class GrowthAcceleratorBlock extends BaseEntityBlock {
                 .withStyle(ChatFormatting.YELLOW));
         tooltipComponents.add(Component.translatable("tooltip.simpyadditions.buffer", EnergyFormat.exact(tier.getAcceleratorCapacity()))
                 .withStyle(ChatFormatting.AQUA));
+        tooltipComponents.add(Component.translatable("tooltip.simpyadditions.accelerator.targets")
+                .withStyle(ChatFormatting.DARK_GRAY));
         super.appendHoverText(stack, context, tooltipComponents, tooltipFlag);
     }
 }

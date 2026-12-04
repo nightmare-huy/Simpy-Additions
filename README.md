@@ -56,7 +56,7 @@
 | 5 | Simpy Supreme Growth Accelerator | 7 (15×15) | 5 тиков (0.25 с) | 10,240 FE/t | 25,000,000 FE |
 
 - **Динамическое энергопотребление:** `BaseCost * (CurrentRadius / MaxRadius)`.
-- **Поддержка культур:** `CropBlock` (включая *Mystical Agriculture* даже при отключённой костной муке), `SaplingBlock`, `SugarCaneBlock`, `CactusBlock`, `NetherWartBlock`, `StemBlock`, `PitcherCropBlock`, `TorchflowerCropBlock`, `SweetBerryBushBlock` и любые модовые `BonemealableBlock` (с исключением декоративного распространения травы/мха).
+- **Поддержка культур и жеод:** `CropBlock` (включая *Mystical Agriculture* даже при отключённой костной муке), `SaplingBlock`, `SugarCaneBlock`, `CactusBlock`, `NetherWartBlock`, `StemBlock`, `PitcherCropBlock`, `TorchflowerCropBlock`, `SweetBerryBushBlock`, любые модовые `BonemealableBlock` (с исключением декоративного распространения травы/мха), а также **почкующиеся жеоды и кристаллы**: все блоки мода **GeOre** (`BuddingGeoreBlock`, `#geore:budding_geore`), ванильный `BuddingAmethystBlock` и любые блоки с тегом `#c:budding_blocks` (мягкая интеграция без миксинов, с уважением к конфигу `geore-common.toml` и пропуском уже полностью выросших кластеров `#c:clusters`).
 - **GUI и визуализация:** шкала энергии с тултипом, кнопки радиуса `[-]` / `[+]`, кнопка `Show Working Area` (3D-бокс зоны покрытия через `RenderLevelStageEvent`), кнопка `Redstone Mode` (`Always` / `High` / `Low`).
 
 ### 2. Угольные генераторы (Coal Generators) — 5 тиров
@@ -125,7 +125,7 @@ Multipart-модели с динамическим `VoxelShape`, BFS-маршр�
 ---
 
 ## Автотесты (NeoForge GameTest)
-В `SimpyAdditionsGameTests` реализованы **14 серверных `@GameTest` тестов** (6 для Части 1 + 5 для Части 2 + 3 для Части 3: проверка отсутствия ванильных обходов и сплавов в стартовых крафтах, блокировка рецепта высшего тира в T1-сборщике, пауза/возобновление при нехватке FE и множитель скорости `6.0x`).
+В `SimpyAdditionsGameTests` реализованы **15 серверных `@GameTest` тестов** (6 для Части 1 + 5 для Части 2 + 3 для Части 3 + тест ускорения почкующихся жеод / тегов `geore:budding_geore`, `c:budding_blocks`, `c:clusters`).
 
 ```bash
 ./gradlew runGameTestServer

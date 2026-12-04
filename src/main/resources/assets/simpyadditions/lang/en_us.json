@@ -149,6 +149,7 @@
   "tooltip.simpyadditions.accelerator.area": "Max Radius: %s (%sx%s, Y: -1..+2)",
   "tooltip.simpyadditions.accelerator.interval": "Interval: %s ticks (%ss)",
   "tooltip.simpyadditions.accelerator.usage": "Max Consumption: %s FE/t",
+  "tooltip.simpyadditions.accelerator.targets": "Boosts crops, saplings & budding geodes (GeOre, Amethyst)",
   "tooltip.simpyadditions.coal.efficiency": "Fuel Efficiency: %s",
   "tooltip.simpyadditions.solar.note": "Outputs FE down and to sides",
 
