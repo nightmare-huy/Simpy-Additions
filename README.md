@@ -19,8 +19,15 @@
 
 ![Обзор всех 15 блоков, 3D-зоны работы и GUI](docs/screenshots/preview_gallery.png)
 
-- [Коллаж блоков (крупный план + все 15 механизмов)](docs/screenshots/blocks_hd_showcase.png)
-- [Коллаж ванильных GUI с реальными фото](docs/screenshots/gui_vanilla_showcase.png)
+![Часть 2: Металлургия, Энергоблоки и Сверхмощные кондуиты](docs/screenshots/part2_showcase_collage.png)
+
+- [Коллаж Части 2 (Обогатительная камера, Энергоблоки, Кондуиты, 3 GUI)](docs/screenshots/part2_showcase_collage.png)
+- [Стенд Части 2 в игре (блоки, трубы, Ключ Simpy и сплавы)](docs/screenshots/07_part2_showcase.png)
+- [GUI обогатительной камеры](docs/screenshots/08_gui_enrichment_chamber.png)
+- [GUI энергоблока Simpyrium (2G FE, 6 сторон)](docs/screenshots/09_gui_energy_cell.png)
+- [GUI фильтра кондуита (9 слотов, WL/BL)](docs/screenshots/10_gui_conduit_filter.png)
+- [Коллаж блоков Части 1 (крупный план + все 15 механизмов)](docs/screenshots/blocks_hd_showcase.png)
+- [Коллаж ванильных GUI Части 1 с реальными фото](docs/screenshots/gui_vanilla_showcase.png)
 - [Крупный план HD-блоков](docs/screenshots/06_closeup_hd_blocks.png)
 - [Все 15 блоков (5 тиров × 3 механизма)](docs/screenshots/01_all_machines_showcase.png)
 - [3D-визуализация рабочей зоны ускорителя роста](docs/screenshots/02_growth_area_3d_box.png)
@@ -68,6 +75,41 @@
 | 3 | Elite Solar Panel | 320 FE/t | 500,000 FE |
 | 4 | Ultimate Solar Panel | 1,280 FE/t | 2,000,000 FE |
 | 5 | Simpy Supreme Solar Panel | 5,120 FE/t | 10,000,000 FE |
+
+### 4. Металлургия и Обогатительная камера (Часть 2)
+Кастомный тип рецептов `simpyadditions:enrichment` (`Recipe<EnrichmentRecipeInput>`, `MapCodec` + `StreamCodec<RegistryFriendlyByteBuf, EnrichmentRecipe>`).
+- **Обогатительная камера (`enrichment_chamber`):** `200 FE/t` | буфер `500,000 FE` | `60 тиков` (3.0 с) | **4 входных слота (2×2)** → 1 выходной (4 слота необходимы для рецептов `Void-Gold` и `Simpyrium` с 4 разными ингредиентами).
+- **T1 `ferro_flux_alloy` (Ферро-флюсовый сплав):** `1× iron_ingot` + `1× copper_ingot` + `2× redstone`.
+- **T2 `void_gold_alloy` (Войд-золотой сплав):** `1× ferro_flux_alloy` + `1× gold_ingot` + `1× ender_pearl` + `2× glowstone_dust`.
+- **T3 `simpyrium_alloy` (Симпириум):** `1× void_gold_alloy` + `1× netherite_ingot` + `1× echo_shard` + `2× nether_star`.
+
+### 5. Энергоблоки (Energy Storage Cells) — 3 тира
+64-битное хранилище (`LongEnergyStorage`), синхронизация через 4×16-бит `ContainerData`, сохранение заряда и настроек сторон в предмете через `DataComponents` (`simpyadditions:stored_energy`, `simpyadditions:side_config` + `minecraft:copy_components` в loot table), тултип заряда и 6-сторонняя развёртка куба в GUI (`Input` [синий], `Output` [оранжевый], `Disabled` [серый]).
+
+| Тир | Название | Ёмкость (`long`) | Макс. передача |
+| :-: | :--- | :---: | :---: |
+| 1 | Ferro-Flux Energy Cell | 10,000,000 FE | 50,000 FE/t |
+| 2 | Void-Gold Energy Cell | 100,000,000 FE | 1,000,000 FE/t |
+| 3 | Simpyrium Energy Cell | 2,000,000,000 FE (2G FE) | 20,000,000 FE/t |
+
+### 6. Сверхмощные кондуиты (12 блоков: 3 тира × 4 типа) и `Simpy Wrench`
+Multipart-модели с динамическим `VoxelShape`, BFS-маршрутизация (до 512 узлов) с Round-Robin распределением. **Shift + ПКМ** пустой рукой или **ПКМ Ключом Simpy (`simpy_wrench`)** переключает сторону в режим `EXTRACT` (оранжевый фланец); **ПКМ** по стороне `EXTRACT` открывает **9-слотовый фильтр** (`Blacklist` / `Whitelist` + `Clear`). `Simpy Wrench` также позволяет `Shift + ПКМ` снимать Энергоблоки с сохранением заряда.
+
+| Тип | T1 (Ferro-Flux) | T2 (Void-Gold) | T3 (Simpyrium) |
+| :--- | :---: | :---: | :---: |
+| **Energy** | 64,000 FE/t | 1,024,000 FE/t | 2,147,483,647 FE/t (`MAX_VALUE`) |
+| **Item** | 64 шт. / 10 тиков | 64 шт. / тик | 1,024 шт. (16 стаков) / тик |
+| **Fluid** | 16,000 mB/t | 256,000 mB/t | `Integer.MAX_VALUE` mB/t |
+| **Chemical (Mekanism soft dep)** | 16,000 mB/t | 256,000 mB/t | `Integer.MAX_VALUE` mB/t |
+
+---
+
+## Автотесты (NeoForge GameTest)
+В `SimpyAdditionsGameTests` реализованы **11 серверных `@GameTest` тестов** (6 для Части 1 + 5 для Части 2: реестры и рецепты, плавка всех 3 сплавов, 2G FE `long` + `DataComponents` + side I/O, магистраль энергокондуитов, перенос 384 предметов за тик с фильтрацией Blacklist/Whitelist и проверкой мягкой зависимости Mekanism).
+
+```bash
+./gradlew runGameTestServer
+```
 
 ---
 
