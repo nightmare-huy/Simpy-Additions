@@ -30,6 +30,7 @@
 
   "gui.simpyadditions.output_label": "Выход:",
   "gui.simpyadditions.efficiency_label": "КПД:",
+  "gui.simpyadditions.fuel_label": "Топливо",
 
   "gui.simpyadditions.solar.status.active": "Солнце активно",
   "gui.simpyadditions.solar.status.blocked": "Перекрыто",

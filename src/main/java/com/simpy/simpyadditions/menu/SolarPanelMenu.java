@@ -22,6 +22,10 @@ import net.minecraft.world.phys.Vec3;
  * Container menu for all 5 tiers of Solar Panels.
  */
 public class SolarPanelMenu extends AbstractContainerMenu {
+    public static final int PLAYER_INV_X = 25;
+    public static final int PLAYER_INV_Y = 104;
+    public static final int HOTBAR_Y = 162;
+
     private final Level level;
     private final BlockPos blockPos;
     private final MachineTier tier;
@@ -56,11 +60,12 @@ public class SolarPanelMenu extends AbstractContainerMenu {
     private void addPlayerInventory(Inventory playerInventory) {
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {
-                this.addSlot(new Slot(playerInventory, col + row * 9 + 9, 8 + col * 18, 84 + row * 18));
+                this.addSlot(new Slot(playerInventory, col + row * 9 + 9,
+                        PLAYER_INV_X + col * 18, PLAYER_INV_Y + row * 18));
             }
         }
         for (int col = 0; col < 9; col++) {
-            this.addSlot(new Slot(playerInventory, col, 8 + col * 18, 142));
+            this.addSlot(new Slot(playerInventory, col, PLAYER_INV_X + col * 18, HOTBAR_Y));
         }
     }
 

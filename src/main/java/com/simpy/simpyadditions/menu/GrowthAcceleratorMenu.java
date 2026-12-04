@@ -22,9 +22,9 @@ import net.minecraft.world.phys.Vec3;
  * Container menu for all 5 tiers of Mechanical Growth Accelerators.
  */
 public class GrowthAcceleratorMenu extends AbstractContainerMenu {
-    private static final int PLAYER_INV_X = 8;
-    private static final int PLAYER_INV_Y = 110;
-    private static final int HOTBAR_Y = 168;
+    public static final int PLAYER_INV_X = 25;
+    public static final int PLAYER_INV_Y = 122;
+    public static final int HOTBAR_Y = 180;
 
     private final Level level;
     private final BlockPos blockPos;

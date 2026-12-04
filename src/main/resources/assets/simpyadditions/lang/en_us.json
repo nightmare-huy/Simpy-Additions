@@ -30,6 +30,7 @@
 
   "gui.simpyadditions.output_label": "Output:",
   "gui.simpyadditions.efficiency_label": "Efficiency:",
+  "gui.simpyadditions.fuel_label": "Fuel",
 
   "gui.simpyadditions.solar.status.active": "Daylight Active",
   "gui.simpyadditions.solar.status.blocked": "Blocked",
