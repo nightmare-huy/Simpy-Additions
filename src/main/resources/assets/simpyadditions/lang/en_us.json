@@ -8,6 +8,10 @@
 
   "block.simpyadditions.enrichment_chamber": "Enrichment Chamber",
 
+  "block.simpyadditions.basic_assembler": "Basic Simpy Assembler",
+  "block.simpyadditions.advanced_assembler": "Advanced Simpy Assembler",
+  "block.simpyadditions.ultimate_assembler": "Ultimate Simpy Assembler",
+
   "block.simpyadditions.ferro_flux_energy_cell": "Ferro-Flux Energy Cell",
   "block.simpyadditions.void_gold_energy_cell": "Void-Gold Energy Cell",
   "block.simpyadditions.simpyrium_energy_cell": "Simpyrium Energy Cell",
@@ -72,6 +76,19 @@
   "gui.simpyadditions.enrichment.working": "Smelting...",
   "gui.simpyadditions.enrichment.idle": "Idle",
 
+  "gui.simpyadditions.assembler.grid": "3x3 Grid",
+  "gui.simpyadditions.assembler.tier_info": "Tier %s • %s",
+  "gui.simpyadditions.assembler.working": "Assembling...",
+  "gui.simpyadditions.assembler.no_power": "Paused (No FE)",
+  "gui.simpyadditions.assembler.tier_required": "Need Tier %s!",
+  "gui.simpyadditions.assembler.output_full": "Output Full",
+  "gui.simpyadditions.assembler.idle": "Idle",
+  "gui.simpyadditions.assembler.jei_hint": "Click to view recipes in JEI",
+
+  "gui.simpyadditions.jei.assembler_title": "Simpy Assembler",
+  "gui.simpyadditions.jei.required_tier": "Tier %s",
+  "gui.simpyadditions.jei.energy_cost": "Energy: %s FE",
+
   "gui.simpyadditions.cell.stored_label": "Stored Energy:",
   "gui.simpyadditions.cell.io_rate_label": "Max Transfer:",
   "gui.simpyadditions.cell.sides_header": "Sides",
@@ -115,6 +132,10 @@
   "tooltip.simpyadditions.consumption": "Consumption: %s FE/t",
   "tooltip.simpyadditions.generation": "Generation: %s FE/t",
   "tooltip.simpyadditions.enrichment.time": "Operation Time: 60 ticks (3.0s)",
+
+  "tooltip.simpyadditions.assembler.max_power": "Max Power: %s FE/t",
+  "tooltip.simpyadditions.assembler.speed": "Assembly Speed: %s",
+  "tooltip.simpyadditions.assembler.hint": "Crafts Tier 1..%s Assembler recipes",
 
   "tooltip.simpyadditions.cell.stored": "Energy: %s / %s FE (%s%%)",
   "tooltip.simpyadditions.cell.transfer": "Transfer: %s FE/t",

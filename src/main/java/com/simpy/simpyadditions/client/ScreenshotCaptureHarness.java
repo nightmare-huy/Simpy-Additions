@@ -7,17 +7,20 @@ import com.simpy.simpyadditions.block.CoalGeneratorBlock;
 import com.simpy.simpyadditions.block.EnergyCellBlock;
 import com.simpy.simpyadditions.block.EnrichmentChamberBlock;
 import com.simpy.simpyadditions.block.GrowthAcceleratorBlock;
+import com.simpy.simpyadditions.block.SimpyAssemblerBlock;
 import com.simpy.simpyadditions.blockentity.CoalGeneratorBlockEntity;
 import com.simpy.simpyadditions.blockentity.ConduitBlockEntity;
 import com.simpy.simpyadditions.blockentity.EnergyCellBlockEntity;
 import com.simpy.simpyadditions.blockentity.EnrichmentChamberBlockEntity;
 import com.simpy.simpyadditions.blockentity.GrowthAcceleratorBlockEntity;
+import com.simpy.simpyadditions.blockentity.SimpyAssemblerBlockEntity;
 import com.simpy.simpyadditions.blockentity.SolarPanelBlockEntity;
 import com.simpy.simpyadditions.client.screen.CoalGeneratorScreen;
 import com.simpy.simpyadditions.client.screen.ConduitFilterScreen;
 import com.simpy.simpyadditions.client.screen.EnergyCellScreen;
 import com.simpy.simpyadditions.client.screen.EnrichmentChamberScreen;
 import com.simpy.simpyadditions.client.screen.GrowthAcceleratorScreen;
+import com.simpy.simpyadditions.client.screen.SimpyAssemblerScreen;
 import com.simpy.simpyadditions.client.screen.SolarPanelScreen;
 import com.simpy.simpyadditions.registry.ModBlocks;
 import com.simpy.simpyadditions.registry.ModItems;
@@ -90,6 +93,10 @@ public final class ScreenshotCaptureHarness {
         WAIT_CELL_GUI,
         OPEN_FILTER_GUI,
         WAIT_FILTER_GUI,
+        POSITION_PART3_SHOT,
+        WAIT_PART3_SHOT,
+        OPEN_ASSEMBLER_GUI,
+        WAIT_ASSEMBLER_GUI,
         DONE
     }
 
@@ -105,6 +112,7 @@ public final class ScreenshotCaptureHarness {
     private static final BlockPos PART2_EC_POS = new BlockPos(-3, BASE_Y + 1, -11);
     private static final BlockPos PART2_CELL_POS = new BlockPos(3, BASE_Y + 1, -11);
     private static final BlockPos PART2_PIPE_POS = new BlockPos(-2, BASE_Y + 1, -9);
+    private static final BlockPos PART3_ASM_ULT_POS = new BlockPos(12, BASE_Y + 1, -11);
 
     private static double camX, camY, camZ;
     private static float camYaw, camPitch;
@@ -407,7 +415,55 @@ public final class ScreenshotCaptureHarness {
             case WAIT_FILTER_GUI -> {
                 if (mc.screen instanceof ConduitFilterScreen && framesInStage >= 10) {
                     saveScreenshot(mc, "10_gui_conduit_filter.png");
-                    SimpyAdditions.LOGGER.info("[ScreenshotHarness] All 10 screenshots captured cleanly! Stopping client.");
+                    mc.setScreen(null);
+                    advance(Stage.POSITION_PART3_SHOT);
+                }
+            }
+            case POSITION_PART3_SHOT -> {
+                IntegratedServer server = mc.getSingleplayerServer();
+                if (server == null) {
+                    return;
+                }
+                mc.options.hideGui = true;
+                setCameraTarget(mc, server, 10.5, BASE_Y + 3.4, -6.2, 10.0, BASE_Y + 1.45, -11.0);
+                // Keep all 3 assemblers actively crafting with halogen worklights lit!
+                server.execute(() -> {
+                    ServerLevel level = server.getLevel(Level.OVERWORLD);
+                    if (level == null) {
+                        return;
+                    }
+                    seedActiveAssemblerT1(level, new BlockPos(8, BASE_Y + 1, -11));
+                    seedActiveAssemblerT2(level, new BlockPos(10, BASE_Y + 1, -11));
+                    seedActiveAssemblerT3(level, PART3_ASM_ULT_POS);
+                });
+                advance(Stage.WAIT_PART3_SHOT);
+            }
+            case WAIT_PART3_SHOT -> {
+                if (framesInStage >= 16) {
+                    saveScreenshot(mc, "11_part3_assemblers.png");
+                    mc.options.hideGui = false;
+                    advance(Stage.OPEN_ASSEMBLER_GUI);
+                }
+            }
+            case OPEN_ASSEMBLER_GUI -> {
+                IntegratedServer server = mc.getSingleplayerServer();
+                if (server == null) {
+                    return;
+                }
+                server.execute(() -> {
+                    ServerPlayer sp = getSinglePlayer(server);
+                    ServerLevel level = server.getLevel(Level.OVERWORLD);
+                    if (sp != null && level != null && level.getBlockEntity(PART3_ASM_ULT_POS) instanceof SimpyAssemblerBlockEntity be) {
+                        seedActiveAssemblerT3(level, PART3_ASM_ULT_POS);
+                        sp.openMenu(be, PART3_ASM_ULT_POS);
+                    }
+                });
+                advance(Stage.WAIT_ASSEMBLER_GUI);
+            }
+            case WAIT_ASSEMBLER_GUI -> {
+                if (mc.screen instanceof SimpyAssemblerScreen && framesInStage >= 18) {
+                    saveScreenshot(mc, "12_gui_assembler.png");
+                    SimpyAdditions.LOGGER.info("[ScreenshotHarness] All 12 screenshots captured cleanly! Stopping client.");
                     stage = Stage.DONE;
                     mc.stop();
                 }
@@ -673,6 +729,71 @@ public final class ScreenshotCaptureHarness {
         ModBlocks.FERRO_FLUX_FLUID_CONDUIT.get().refreshConnections(level, new BlockPos(3, BASE_Y + 1, -9));
         ModBlocks.SIMPYRIUM_CHEMICAL_CONDUIT.get().refreshConnections(level, new BlockPos(2, BASE_Y + 1, -8));
         ModBlocks.SIMPYRIUM_CHEMICAL_CONDUIT.get().refreshConnections(level, new BlockPos(3, BASE_Y + 1, -8));
+
+        // 4. Part 3 Showcase Platform (x = 6..14, z = -13..-8): 3-Tier Simpy Assemblers + overhead conduit bus
+        for (int x = 6; x <= 14; x++) {
+            for (int z = -13; z <= -8; z++) {
+                boolean border = (x == 6 || x == 14 || z == -13 || z == -8);
+                Block floor = border ? Blocks.POLISHED_DEEPSLATE : ((x + z) % 2 == 0 ? Blocks.SMOOTH_STONE : Blocks.STONE_BRICKS);
+                level.setBlockAndUpdate(new BlockPos(x, BASE_Y, z), floor.defaultBlockState());
+                for (int y = BASE_Y + 1; y <= BASE_Y + 4; y++) {
+                    level.setBlockAndUpdate(new BlockPos(x, y, z), Blocks.AIR.defaultBlockState());
+                }
+            }
+        }
+        level.setBlockAndUpdate(new BlockPos(8, BASE_Y + 1, -11), ModBlocks.BASIC_ASSEMBLER.get().defaultBlockState()
+                .setValue(SimpyAssemblerBlock.FACING, Direction.SOUTH));
+        level.setBlockAndUpdate(new BlockPos(10, BASE_Y + 1, -11), ModBlocks.ADVANCED_ASSEMBLER.get().defaultBlockState()
+                .setValue(SimpyAssemblerBlock.FACING, Direction.SOUTH));
+        level.setBlockAndUpdate(PART3_ASM_ULT_POS, ModBlocks.ULTIMATE_ASSEMBLER.get().defaultBlockState()
+                .setValue(SimpyAssemblerBlock.FACING, Direction.SOUTH));
+        // Rear power bus: Simpyrium Energy Cell + conduits feeding the backs of the 3 Assemblers so 3x3 tops stay visible!
+        BlockPos p3Cell = new BlockPos(10, BASE_Y + 1, -12);
+        level.setBlockAndUpdate(p3Cell, ModBlocks.SIMPYRIUM_ENERGY_CELL.get().defaultBlockState()
+                .setValue(EnergyCellBlock.FACING, Direction.NORTH));
+        for (int x : new int[]{8, 9, 11, 12}) {
+            level.setBlockAndUpdate(new BlockPos(x, BASE_Y + 1, -12),
+                    ModBlocks.SIMPYRIUM_ENERGY_CONDUIT.get().defaultBlockState());
+        }
+        for (int x : new int[]{8, 9, 11, 12}) {
+            ModBlocks.SIMPYRIUM_ENERGY_CONDUIT.get().refreshConnections(level, new BlockPos(x, BASE_Y + 1, -12));
+        }
+    }
+
+    private static void seedActiveAssemblerT1(ServerLevel level, BlockPos pos) {
+        if (level.getBlockEntity(pos) instanceof SimpyAssemblerBlockEntity be) {
+            be.getEnergyStorage().setEnergy(850_000);
+            var inv = be.getItemHandler();
+            for (int i : new int[]{0, 1, 2, 6, 7, 8}) inv.setStackInSlot(i, new ItemStack(ModItems.FERRO_FLUX_ALLOY.get(), 16));
+            inv.setStackInSlot(3, new ItemStack(Items.GLASS, 16));
+            inv.setStackInSlot(4, new ItemStack(Items.REDSTONE_BLOCK, 16));
+            inv.setStackInSlot(5, new ItemStack(Items.GLASS, 16));
+        }
+    }
+
+    private static void seedActiveAssemblerT2(ServerLevel level, BlockPos pos) {
+        if (level.getBlockEntity(pos) instanceof SimpyAssemblerBlockEntity be) {
+            be.getEnergyStorage().setEnergy(7_500_000);
+            var inv = be.getItemHandler();
+            for (int i : new int[]{0, 2, 6, 8}) inv.setStackInSlot(i, new ItemStack(ModItems.VOID_GOLD_ALLOY.get(), 16));
+            inv.setStackInSlot(1, new ItemStack(Items.GOLD_BLOCK, 16));
+            inv.setStackInSlot(7, new ItemStack(Items.GOLD_BLOCK, 16));
+            inv.setStackInSlot(3, new ItemStack(Items.REDSTONE_BLOCK, 16));
+            inv.setStackInSlot(5, new ItemStack(Items.REDSTONE_BLOCK, 16));
+            inv.setStackInSlot(4, new ItemStack(ModBlocks.FERRO_FLUX_ENERGY_CELL.get(), 1));
+        }
+    }
+
+    private static void seedActiveAssemblerT3(ServerLevel level, BlockPos pos) {
+        if (level.getBlockEntity(pos) instanceof SimpyAssemblerBlockEntity be) {
+            be.getEnergyStorage().setEnergy(82_000_000);
+            var inv = be.getItemHandler();
+            // Supreme Growth Accelerator recipe (ASA / SMS / ANA)
+            for (int i : new int[]{0, 2, 6, 8}) inv.setStackInSlot(i, new ItemStack(ModItems.SIMPYRIUM_ALLOY.get(), 8));
+            for (int i : new int[]{1, 3, 5}) inv.setStackInSlot(i, new ItemStack(Items.NETHER_STAR, 8));
+            inv.setStackInSlot(4, new ItemStack(ModBlocks.ULTIMATE_GROWTH_ACCELERATOR.get(), 4));
+            inv.setStackInSlot(7, new ItemStack(Items.NETHERITE_BLOCK, 8));
+        }
     }
 
     private static void saveScreenshot(Minecraft mc, String filename) {

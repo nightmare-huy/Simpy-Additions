@@ -6,6 +6,7 @@ import com.simpy.simpyadditions.menu.ConduitFilterMenu;
 import com.simpy.simpyadditions.menu.EnergyCellMenu;
 import com.simpy.simpyadditions.menu.EnrichmentChamberMenu;
 import com.simpy.simpyadditions.menu.GrowthAcceleratorMenu;
+import com.simpy.simpyadditions.menu.SimpyAssemblerMenu;
 import com.simpy.simpyadditions.menu.SolarPanelMenu;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.inventory.MenuType;
@@ -35,6 +36,9 @@ public final class ModMenus {
 
     public static final DeferredHolder<MenuType<?>, MenuType<ConduitFilterMenu>> CONDUIT_FILTER =
             MENUS.register("conduit_filter", () -> IMenuTypeExtension.create(ConduitFilterMenu::new));
+
+    public static final DeferredHolder<MenuType<?>, MenuType<SimpyAssemblerMenu>> SIMPY_ASSEMBLER =
+            MENUS.register("simpy_assembler", () -> IMenuTypeExtension.create(SimpyAssemblerMenu::new));
 
     private ModMenus() {
     }

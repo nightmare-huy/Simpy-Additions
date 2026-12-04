@@ -1,6 +1,8 @@
 package com.simpy.simpyadditions.registry;
 
 import com.simpy.simpyadditions.SimpyAdditions;
+import com.simpy.simpyadditions.recipe.AssemblerRecipe;
+import com.simpy.simpyadditions.recipe.AssemblerRecipeSerializer;
 import com.simpy.simpyadditions.recipe.EnrichmentRecipe;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.crafting.RecipeSerializer;
@@ -23,6 +25,12 @@ public final class ModRecipes {
 
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<EnrichmentRecipe>> ENRICHMENT_SERIALIZER =
             RECIPE_SERIALIZERS.register("enrichment", EnrichmentRecipe.Serializer::new);
+
+    public static final DeferredHolder<RecipeType<?>, RecipeType<AssemblerRecipe>> ASSEMBLER_TYPE =
+            RECIPE_TYPES.register("assembler", () -> RecipeType.simple(SimpyAdditions.id("assembler")));
+
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<AssemblerRecipe>> ASSEMBLER_SERIALIZER =
+            RECIPE_SERIALIZERS.register("assembler", AssemblerRecipeSerializer::new);
 
     private ModRecipes() {
     }

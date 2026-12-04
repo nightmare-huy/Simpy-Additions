@@ -1,0 +1,29 @@
+{
+  "type": "simpyadditions:assembler",
+  "required_tier": 1,
+  "energy_cost": 45000,
+  "process_time": 120,
+  "pattern": [
+    "AGA",
+    "GMG",
+    "ARA"
+  ],
+  "key": {
+    "A": {
+      "item": "simpyadditions:ferro_flux_alloy"
+    },
+    "G": {
+      "item": "minecraft:gold_ingot"
+    },
+    "R": {
+      "item": "minecraft:redstone_block"
+    },
+    "M": {
+      "item": "simpyadditions:basic_coal_generator"
+    }
+  },
+  "result": {
+    "id": "simpyadditions:advanced_coal_generator",
+    "count": 1
+  }
+}

@@ -6,6 +6,7 @@ import com.simpy.simpyadditions.client.screen.ConduitFilterScreen;
 import com.simpy.simpyadditions.client.screen.EnergyCellScreen;
 import com.simpy.simpyadditions.client.screen.EnrichmentChamberScreen;
 import com.simpy.simpyadditions.client.screen.GrowthAcceleratorScreen;
+import com.simpy.simpyadditions.client.screen.SimpyAssemblerScreen;
 import com.simpy.simpyadditions.client.screen.SolarPanelScreen;
 import com.simpy.simpyadditions.registry.ModMenus;
 import net.neoforged.api.distmarker.Dist;
@@ -29,5 +30,6 @@ public final class SimpyAdditionsClient {
         event.register(ModMenus.ENRICHMENT_CHAMBER.get(), EnrichmentChamberScreen::new);
         event.register(ModMenus.ENERGY_CELL.get(), EnergyCellScreen::new);
         event.register(ModMenus.CONDUIT_FILTER.get(), ConduitFilterScreen::new);
+        event.register(ModMenus.SIMPY_ASSEMBLER.get(), SimpyAssemblerScreen::new);
     }
 }

@@ -1,0 +1,29 @@
+{
+  "type": "simpyadditions:assembler",
+  "required_tier": 2,
+  "energy_cost": 280000,
+  "process_time": 250,
+  "pattern": [
+    "ADA",
+    "DMD",
+    "AEA"
+  ],
+  "key": {
+    "A": {
+      "item": "simpyadditions:void_gold_alloy"
+    },
+    "D": {
+      "item": "minecraft:diamond"
+    },
+    "E": {
+      "item": "minecraft:emerald_block"
+    },
+    "M": {
+      "item": "simpyadditions:advanced_growth_accelerator"
+    }
+  },
+  "result": {
+    "id": "simpyadditions:elite_growth_accelerator",
+    "count": 1
+  }
+}

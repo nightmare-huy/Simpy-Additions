@@ -97,6 +97,18 @@ public class SimpyAdditions {
                 ModBlockEntities.CONDUIT.get(),
                 (be, side) -> be.getConduitType() == ConduitType.ENERGY ? be.getEnergyReceiverProxy(side) : null
         );
+
+        // Simpy Assemblers (3 Tiers): accepts FE from any side; automation inserts into 0..8 and extracts from 9
+        event.registerBlockEntity(
+                Capabilities.EnergyStorage.BLOCK,
+                ModBlockEntities.SIMPY_ASSEMBLER.get(),
+                (be, side) -> be.getEnergyStorage()
+        );
+        event.registerBlockEntity(
+                Capabilities.ItemHandler.BLOCK,
+                ModBlockEntities.SIMPY_ASSEMBLER.get(),
+                (be, side) -> be.getAutomationHandler()
+        );
     }
 
     public static ResourceLocation id(String path) {

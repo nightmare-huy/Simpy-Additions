@@ -1,0 +1,29 @@
+{
+  "type": "simpyadditions:assembler",
+  "required_tier": 1,
+  "energy_cost": 45000,
+  "process_time": 120,
+  "pattern": [
+    "AGA",
+    "GMB",
+    "ABA"
+  ],
+  "key": {
+    "A": {
+      "item": "simpyadditions:ferro_flux_alloy"
+    },
+    "G": {
+      "item": "minecraft:gold_ingot"
+    },
+    "B": {
+      "item": "minecraft:bone_block"
+    },
+    "M": {
+      "item": "simpyadditions:basic_growth_accelerator"
+    }
+  },
+  "result": {
+    "id": "simpyadditions:advanced_growth_accelerator",
+    "count": 1
+  }
+}

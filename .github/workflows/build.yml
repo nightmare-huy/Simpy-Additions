@@ -52,13 +52,13 @@ jobs:
       - name: Run NeoForge 1.21.1 headless GameTest sandbox
         run: ./gradlew runGameTestServer --no-daemon -Dorg.gradle.jvmargs="-Xmx3G" --stacktrace
 
-      - name: Assert all 11 GameTests executed and passed
+      - name: Assert all 14 GameTests executed and passed
         run: |
           LOG="run/logs/latest.log"
           test -f "$LOG"
 
           grep -q "Simpy Additions initialized\." "$LOG"
-          grep -qE "All 11 required tests passed" "$LOG"
+          grep -qE "All 14 required tests passed" "$LOG"
 
           SUMMARY=$(grep -E 'Simpy Additions initialized|Running test batch|All [0-9]+ required tests passed' "$LOG" | tr '\n' ' | ')
           echo "::notice title=NeoForge 1.21.1 GameTest Summary::$SUMMARY"
@@ -66,7 +66,7 @@ jobs:
           {
             echo "## NeoForge 1.21.1 GameTest Results"
             echo ""
-            echo "**Status:** All 11 required GameTests passed"
+            echo "**Status:** All 14 required GameTests passed"
             echo ""
             echo '```text'
             grep -E 'Simpy Additions initialized|Running test batch|All [0-9]+ required tests passed' "$LOG"

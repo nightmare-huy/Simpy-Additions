@@ -17,6 +17,8 @@
     "simpyadditions:void_gold_energy_conduit",
     "simpyadditions:void_gold_item_conduit",
     "simpyadditions:void_gold_fluid_conduit",
-    "simpyadditions:void_gold_chemical_conduit"
+    "simpyadditions:void_gold_chemical_conduit",
+    "simpyadditions:basic_assembler",
+    "simpyadditions:advanced_assembler"
   ]
 }

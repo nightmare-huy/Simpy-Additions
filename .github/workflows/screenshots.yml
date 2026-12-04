@@ -83,7 +83,9 @@ jobs:
             07_part2_showcase.png \
             08_gui_enrichment_chamber.png \
             09_gui_energy_cell.png \
-            10_gui_conduit_filter.png; do
+            10_gui_conduit_filter.png \
+            11_part3_assemblers.png \
+            12_gui_assembler.png; do
             test -s "docs/screenshots/$f"
           done
           echo "::notice title=Screenshots Captured::$(ls -1 docs/screenshots/*.png | tr '\n' ' ')"

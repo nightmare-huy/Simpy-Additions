@@ -31,6 +31,9 @@
     "simpyadditions:simpyrium_energy_conduit",
     "simpyadditions:simpyrium_item_conduit",
     "simpyadditions:simpyrium_fluid_conduit",
-    "simpyadditions:simpyrium_chemical_conduit"
+    "simpyadditions:simpyrium_chemical_conduit",
+    "simpyadditions:basic_assembler",
+    "simpyadditions:advanced_assembler",
+    "simpyadditions:ultimate_assembler"
   ]
 }

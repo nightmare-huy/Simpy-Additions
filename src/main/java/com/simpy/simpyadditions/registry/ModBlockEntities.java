@@ -6,6 +6,7 @@ import com.simpy.simpyadditions.blockentity.ConduitBlockEntity;
 import com.simpy.simpyadditions.blockentity.EnergyCellBlockEntity;
 import com.simpy.simpyadditions.blockentity.EnrichmentChamberBlockEntity;
 import com.simpy.simpyadditions.blockentity.GrowthAcceleratorBlockEntity;
+import com.simpy.simpyadditions.blockentity.SimpyAssemblerBlockEntity;
 import com.simpy.simpyadditions.blockentity.SolarPanelBlockEntity;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -82,6 +83,15 @@ public final class ModBlockEntities {
                     ModBlocks.FERRO_FLUX_CHEMICAL_CONDUIT.get(),
                     ModBlocks.VOID_GOLD_CHEMICAL_CONDUIT.get(),
                     ModBlocks.SIMPYRIUM_CHEMICAL_CONDUIT.get()
+            ).build(null));
+
+    @SuppressWarnings("DataFlowIssue")
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SimpyAssemblerBlockEntity>> SIMPY_ASSEMBLER =
+            BLOCK_ENTITIES.register("simpy_assembler", () -> BlockEntityType.Builder.of(
+                    SimpyAssemblerBlockEntity::new,
+                    ModBlocks.BASIC_ASSEMBLER.get(),
+                    ModBlocks.ADVANCED_ASSEMBLER.get(),
+                    ModBlocks.ULTIMATE_ASSEMBLER.get()
             ).build(null));
 
     private ModBlockEntities() {

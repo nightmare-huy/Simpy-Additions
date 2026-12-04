@@ -1,0 +1,29 @@
+{
+  "type": "simpyadditions:assembler",
+  "required_tier": 3,
+  "energy_cost": 2000000,
+  "process_time": 420,
+  "pattern": [
+    "ANA",
+    "NMN",
+    "AEA"
+  ],
+  "key": {
+    "A": {
+      "item": "simpyadditions:simpyrium_alloy"
+    },
+    "N": {
+      "item": "minecraft:netherite_ingot"
+    },
+    "E": {
+      "item": "minecraft:emerald_block"
+    },
+    "M": {
+      "item": "simpyadditions:elite_growth_accelerator"
+    }
+  },
+  "result": {
+    "id": "simpyadditions:ultimate_growth_accelerator",
+    "count": 1
+  }
+}

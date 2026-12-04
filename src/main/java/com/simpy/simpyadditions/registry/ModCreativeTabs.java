@@ -25,6 +25,11 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.SIMPYRIUM_ALLOY.get());
                         output.accept(ModBlocks.ENRICHMENT_CHAMBER.get());
 
+                        // Simpy Assemblers (3 Progression Tiers)
+                        output.accept(ModBlocks.BASIC_ASSEMBLER.get());
+                        output.accept(ModBlocks.ADVANCED_ASSEMBLER.get());
+                        output.accept(ModBlocks.ULTIMATE_ASSEMBLER.get());
+
                         // Energy Storage Cells (3 Tiers)
                         output.accept(ModBlocks.FERRO_FLUX_ENERGY_CELL.get());
                         output.accept(ModBlocks.VOID_GOLD_ENERGY_CELL.get());

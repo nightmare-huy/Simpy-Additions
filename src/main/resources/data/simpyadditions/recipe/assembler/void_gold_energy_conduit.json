@@ -1,0 +1,26 @@
+{
+  "type": "simpyadditions:assembler",
+  "required_tier": 2,
+  "energy_cost": 160000,
+  "process_time": 200,
+  "pattern": [
+    "PPP",
+    "ACA",
+    "PPP"
+  ],
+  "key": {
+    "P": {
+      "item": "simpyadditions:ferro_flux_energy_conduit"
+    },
+    "A": {
+      "item": "simpyadditions:void_gold_alloy"
+    },
+    "C": {
+      "item": "minecraft:redstone_block"
+    }
+  },
+  "result": {
+    "id": "simpyadditions:void_gold_energy_conduit",
+    "count": 8
+  }
+}

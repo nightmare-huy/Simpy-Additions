@@ -8,6 +8,10 @@
 
   "block.simpyadditions.enrichment_chamber": "Обогатительная камера",
 
+  "block.simpyadditions.basic_assembler": "Базовый сборщик Simpy",
+  "block.simpyadditions.advanced_assembler": "Продвинутый сборщик Simpy",
+  "block.simpyadditions.ultimate_assembler": "Ультимативный сборщик Simpy",
+
   "block.simpyadditions.ferro_flux_energy_cell": "Ферро-флюсовый энергоблок",
   "block.simpyadditions.void_gold_energy_cell": "Войд-золотой энергоблок",
   "block.simpyadditions.simpyrium_energy_cell": "Симпириумовый энергоблок",
@@ -72,6 +76,19 @@
   "gui.simpyadditions.enrichment.working": "Плавка...",
   "gui.simpyadditions.enrichment.idle": "Ожидание",
 
+  "gui.simpyadditions.assembler.grid": "Сетка 3x3",
+  "gui.simpyadditions.assembler.tier_info": "Тир %s • %s",
+  "gui.simpyadditions.assembler.working": "Сборка...",
+  "gui.simpyadditions.assembler.no_power": "Пауза (нет FE)",
+  "gui.simpyadditions.assembler.tier_required": "Нужен Тир %s!",
+  "gui.simpyadditions.assembler.output_full": "Выход полон",
+  "gui.simpyadditions.assembler.idle": "Ожидание",
+  "gui.simpyadditions.assembler.jei_hint": "Клик: рецепты в JEI",
+
+  "gui.simpyadditions.jei.assembler_title": "Сборочный механизм Simpy",
+  "gui.simpyadditions.jei.required_tier": "Тир %s",
+  "gui.simpyadditions.jei.energy_cost": "Энергия: %s FE",
+
   "gui.simpyadditions.cell.stored_label": "Заряд:",
   "gui.simpyadditions.cell.io_rate_label": "Передача:",
   "gui.simpyadditions.cell.sides_header": "Стороны",
@@ -115,6 +132,10 @@
   "tooltip.simpyadditions.consumption": "Потребление: %s FE/t",
   "tooltip.simpyadditions.generation": "Выработка: %s FE/t",
   "tooltip.simpyadditions.enrichment.time": "Время операции: 60 тиков (3.0 сек)",
+
+  "tooltip.simpyadditions.assembler.max_power": "Макс. потребление: %s FE/t",
+  "tooltip.simpyadditions.assembler.speed": "Скорость сборки: %s",
+  "tooltip.simpyadditions.assembler.hint": "Выполняет рецепты сборщика Тира 1..%s",
 
   "tooltip.simpyadditions.cell.stored": "Энергия: %s / %s FE (%s%%)",
   "tooltip.simpyadditions.cell.transfer": "Передача: %s FE/t",

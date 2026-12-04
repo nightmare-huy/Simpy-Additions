@@ -10,18 +10,24 @@ import com.simpy.simpyadditions.blockentity.ConduitBlockEntity;
 import com.simpy.simpyadditions.blockentity.EnergyCellBlockEntity;
 import com.simpy.simpyadditions.blockentity.EnrichmentChamberBlockEntity;
 import com.simpy.simpyadditions.blockentity.GrowthAcceleratorBlockEntity;
+import com.simpy.simpyadditions.blockentity.SimpyAssemblerBlockEntity;
 import com.simpy.simpyadditions.blockentity.SolarPanelBlockEntity;
 import com.simpy.simpyadditions.blockentity.SolarPanelBlockEntity.SolarStatus;
 import com.simpy.simpyadditions.compat.MekanismChemicalBridge;
 import com.simpy.simpyadditions.menu.DataSyncHelper;
+import com.simpy.simpyadditions.recipe.AssemblerRecipe;
 import com.simpy.simpyadditions.registry.ModBlocks;
 import com.simpy.simpyadditions.registry.ModDataComponents;
 import com.simpy.simpyadditions.registry.ModItems;
+import com.simpy.simpyadditions.registry.ModRecipes;
 import com.simpy.simpyadditions.util.AlloyTier;
+import com.simpy.simpyadditions.util.AssemblerTier;
 import com.simpy.simpyadditions.util.ConduitSideMode;
 import com.simpy.simpyadditions.util.MachineTier;
 import com.simpy.simpyadditions.util.RedstoneMode;
 import com.simpy.simpyadditions.util.SideIoMode;
+import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -84,7 +90,10 @@ public final class SimpyAdditionsGameTests {
             ResourceLocation id = SimpyAdditions.id(name);
             helper.assertTrue(BuiltInRegistries.BLOCK.containsKey(id), "Missing registered block: " + id);
             helper.assertTrue(BuiltInRegistries.ITEM.containsKey(id), "Missing registered block item: " + id);
-            helper.assertTrue(level.getRecipeManager().byKey(id).isPresent(), "Missing loaded recipe: " + id);
+            boolean isStarter = name.startsWith("basic_");
+            ResourceLocation recipeKey = isStarter ? id : SimpyAdditions.id("assembler/" + name);
+            helper.assertTrue(level.getRecipeManager().byKey(recipeKey).isPresent(),
+                    "Missing loaded recipe: " + recipeKey);
         }
         helper.succeed();
     }
@@ -337,7 +346,10 @@ public final class SimpyAdditionsGameTests {
             ResourceLocation id = SimpyAdditions.id(name);
             helper.assertTrue(BuiltInRegistries.BLOCK.containsKey(id), "Missing Part 2 block: " + id);
             helper.assertTrue(BuiltInRegistries.ITEM.containsKey(id), "Missing Part 2 block item: " + id);
-            helper.assertTrue(level.getRecipeManager().byKey(id).isPresent(), "Missing crafting recipe: " + id);
+            boolean isStarter = name.equals("enrichment_chamber") || name.equals("ferro_flux_energy_cell");
+            ResourceLocation recipeKey = isStarter ? id : SimpyAdditions.id("assembler/" + name);
+            helper.assertTrue(level.getRecipeManager().byKey(recipeKey).isPresent(),
+                    "Missing recipe: " + recipeKey);
         }
         helper.assertTrue(level.getRecipeManager().byKey(SimpyAdditions.id("simpy_wrench")).isPresent(),
                 "Missing simpy_wrench recipe");
@@ -561,6 +573,205 @@ public final class SimpyAdditionsGameTests {
                     "Expected ALL 384 iron ingots moved immediately at 1024 items/tick, got " + dstIron);
             helper.assertTrue(dstCobble == 0,
                     "Expected blacklisted cobblestone to stay in source chest, got " + dstCobble);
+            helper.succeed();
+        });
+    }
+
+    // =========================================================================
+    // PART 3 GAMETESTS: SIMPY ASSEMBLERS (3 TIERS) & STRICT PROGRESSION RECIPES
+    // =========================================================================
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 40)
+    public static void assemblerProgressionAndNoVanillaShortcuts(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        var rm = level.getRecipeManager();
+
+        // 1. Verify all 3 Assembler blocks exist
+        for (String a : List.of("basic_assembler", "advanced_assembler", "ultimate_assembler")) {
+            ResourceLocation id = SimpyAdditions.id(a);
+            helper.assertTrue(BuiltInRegistries.BLOCK.containsKey(id), "Missing assembler block: " + id);
+            helper.assertTrue(BuiltInRegistries.ITEM.containsKey(id), "Missing assembler item: " + id);
+        }
+
+        // 2. Verify ONLY starter items have vanilla crafting recipes, and NONE use custom alloys!
+        List<String> allowedVanilla = List.of(
+                "basic_coal_generator",
+                "basic_solar_panel",
+                "basic_growth_accelerator",
+                "ferro_flux_energy_cell",
+                "enrichment_chamber",
+                "basic_assembler",
+                "simpy_wrench"
+        );
+        for (String v : allowedVanilla) {
+            var opt = rm.byKey(SimpyAdditions.id(v));
+            helper.assertTrue(opt.isPresent(), "Missing vanilla starter recipe: " + v);
+            for (Ingredient ing : opt.get().value().getIngredients()) {
+                for (ItemStack st : ing.getItems()) {
+                    helper.assertTrue(!st.is(ModItems.FERRO_FLUX_ALLOY.get())
+                                    && !st.is(ModItems.VOID_GOLD_ALLOY.get())
+                                    && !st.is(ModItems.SIMPYRIUM_ALLOY.get()),
+                            "Starter vanilla recipe " + v + " must NOT require custom alloys, found: " + st);
+                }
+            }
+        }
+
+        // Count total vanilla crafting recipes under simpyadditions namespace -> must be strictly 7!
+        long simpyVanillaCount = rm.getAllRecipesFor(RecipeType.CRAFTING).stream()
+                .filter(h -> h.id().getNamespace().equals(SimpyAdditions.MOD_ID))
+                .count();
+        helper.assertTrue(simpyVanillaCount == allowedVanilla.size(),
+                "Expected strictly " + allowedVanilla.size() + " vanilla crafting recipes, found " + simpyVanillaCount);
+
+        // 3. Verify all 28 Assembler recipes exist with exact required_tier (8 T1 + 9 T2 + 11 T3)
+        List<String> tier1 = List.of(
+                "ferro_flux_energy_conduit", "ferro_flux_item_conduit",
+                "ferro_flux_fluid_conduit", "ferro_flux_chemical_conduit",
+                "advanced_growth_accelerator", "advanced_coal_generator",
+                "advanced_solar_panel", "advanced_assembler"
+        );
+        List<String> tier2 = List.of(
+                "void_gold_energy_conduit", "void_gold_item_conduit",
+                "void_gold_fluid_conduit", "void_gold_chemical_conduit",
+                "void_gold_energy_cell",
+                "elite_growth_accelerator", "elite_coal_generator",
+                "elite_solar_panel", "ultimate_assembler"
+        );
+        List<String> tier3 = List.of(
+                "simpyrium_energy_conduit", "simpyrium_item_conduit",
+                "simpyrium_fluid_conduit", "simpyrium_chemical_conduit",
+                "simpyrium_energy_cell",
+                "ultimate_growth_accelerator", "supreme_growth_accelerator",
+                "ultimate_coal_generator", "supreme_coal_generator",
+                "ultimate_solar_panel", "supreme_solar_panel"
+        );
+
+        assertAssemblerTierGroup(helper, level, tier1, 1);
+        assertAssemblerTierGroup(helper, level, tier2, 2);
+        assertAssemblerTierGroup(helper, level, tier3, 3);
+
+        int totalAsm = rm.getAllRecipesFor(ModRecipes.ASSEMBLER_TYPE.get()).size();
+        helper.assertTrue(totalAsm == 28, "Expected 28 simpyadditions:assembler recipes, got " + totalAsm);
+        helper.succeed();
+    }
+
+    private static void assertAssemblerTierGroup(GameTestHelper helper, ServerLevel level, List<String> names, int expectedTier) {
+        var rm = level.getRecipeManager();
+        for (String name : names) {
+            helper.assertTrue(rm.byKey(SimpyAdditions.id(name)).isEmpty(),
+                    "Old vanilla recipe must be removed for: " + name);
+            var holder = rm.byKey(SimpyAdditions.id("assembler/" + name));
+            helper.assertTrue(holder.isPresent(), "Missing assembler recipe: assembler/" + name);
+            helper.assertTrue(holder.get().value() instanceof AssemblerRecipe ar && ar.getRequiredTier() == expectedTier,
+                    "Recipe assembler/" + name + " must be AssemblerRecipe with required_tier=" + expectedTier);
+        }
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 40)
+    public static void assemblerTierGatingBlocksHigherTierRecipe(GameTestHelper helper) {
+        BlockPos posRel = new BlockPos(3, 2, 3);
+        helper.setBlock(posRel, ModBlocks.BASIC_ASSEMBLER.get());
+
+        SimpyAssemblerBlockEntity be = (SimpyAssemblerBlockEntity) helper.getBlockEntity(posRel);
+        be.getEnergyStorage().setEnergy(1_000_000);
+        helper.assertTrue(be.getTier() == 1, "Expected Basic Assembler tier 1");
+
+        // Place Tier 2 recipe (void_gold_energy_cell: AGA / RCR / AGA) in Tier 1 Assembler
+        var inv = be.getItemHandler();
+        inv.setStackInSlot(0, new ItemStack(ModItems.VOID_GOLD_ALLOY.get()));
+        inv.setStackInSlot(1, new ItemStack(Items.GOLD_BLOCK));
+        inv.setStackInSlot(2, new ItemStack(ModItems.VOID_GOLD_ALLOY.get()));
+        inv.setStackInSlot(3, new ItemStack(Items.REDSTONE_BLOCK));
+        inv.setStackInSlot(4, new ItemStack(ModBlocks.FERRO_FLUX_ENERGY_CELL.get()));
+        inv.setStackInSlot(5, new ItemStack(Items.REDSTONE_BLOCK));
+        inv.setStackInSlot(6, new ItemStack(ModItems.VOID_GOLD_ALLOY.get()));
+        inv.setStackInSlot(7, new ItemStack(Items.GOLD_BLOCK));
+        inv.setStackInSlot(8, new ItemStack(ModItems.VOID_GOLD_ALLOY.get()));
+
+        helper.runAfterDelay(10, () -> {
+            helper.assertTrue(be.getStatus() == SimpyAssemblerBlockEntity.STATUS_TIER_TOO_LOW,
+                    "Expected STATUS_TIER_TOO_LOW, got " + be.getStatus());
+            helper.assertTrue(be.getBlockedRequiredTier() == 2,
+                    "Expected blockedRequiredTier == 2, got " + be.getBlockedRequiredTier());
+            helper.assertTrue(be.getProgress() == 0, "Progress must stay 0 when tier is too low");
+            helper.assertTrue(be.getEnergyStorage().getEnergyStored() == 1_000_000,
+                    "No FE should be consumed when tier is too low");
+            helper.assertTrue(inv.getStackInSlot(SimpyAssemblerBlockEntity.OUTPUT_SLOT).isEmpty(),
+                    "Output must remain empty");
+            helper.succeed();
+        });
+    }
+
+    @GameTest(template = TEMPLATE, timeoutTicks = 180)
+    public static void assemblerCraftsWithSpeedMultiplierAndPausesOnLowFe(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+
+        // A. Tier 1 Basic Assembler (1.0x): craft ferro_flux_energy_conduit (24,000 FE, 100 ticks -> 240 FE/t)
+        BlockPos t1Rel = new BlockPos(2, 2, 3);
+        helper.setBlock(t1Rel, ModBlocks.BASIC_ASSEMBLER.get());
+        SimpyAssemblerBlockEntity t1 = (SimpyAssemblerBlockEntity) helper.getBlockEntity(t1Rel);
+        IItemHandler t1Auto = level.getCapability(Capabilities.ItemHandler.BLOCK, helper.absolutePos(t1Rel), Direction.UP);
+        helper.assertTrue(t1Auto != null, "Simpy Assembler must expose IItemHandler capability");
+        helper.assertTrue(level.getCapability(Capabilities.EnergyStorage.BLOCK, helper.absolutePos(t1Rel), Direction.NORTH) != null,
+                "Simpy Assembler must expose IEnergyStorage capability");
+
+        // Supply only 2,400 FE initially (enough for exactly 10 ticks!) to verify pause-without-reset
+        t1.getEnergyStorage().setEnergy(2_400);
+        t1.getItemHandler().setStackInSlot(0, new ItemStack(ModItems.FERRO_FLUX_ALLOY.get()));
+        t1.getItemHandler().setStackInSlot(1, new ItemStack(ModItems.FERRO_FLUX_ALLOY.get()));
+        t1.getItemHandler().setStackInSlot(2, new ItemStack(ModItems.FERRO_FLUX_ALLOY.get()));
+        t1.getItemHandler().setStackInSlot(3, new ItemStack(Items.GLASS));
+        t1.getItemHandler().setStackInSlot(4, new ItemStack(Items.REDSTONE_BLOCK));
+        t1.getItemHandler().setStackInSlot(5, new ItemStack(Items.GLASS));
+        t1.getItemHandler().setStackInSlot(6, new ItemStack(ModItems.FERRO_FLUX_ALLOY.get()));
+        t1.getItemHandler().setStackInSlot(7, new ItemStack(ModItems.FERRO_FLUX_ALLOY.get()));
+        t1.getItemHandler().setStackInSlot(8, new ItemStack(ModItems.FERRO_FLUX_ALLOY.get()));
+
+        // B. Tier 3 Ultimate Assembler (6.0x): craft void_gold_energy_cell (300,000 FE, 250t / 6.0 = 42t!)
+        BlockPos t3Rel = new BlockPos(4, 2, 3);
+        helper.setBlock(t3Rel, ModBlocks.ULTIMATE_ASSEMBLER.get());
+        SimpyAssemblerBlockEntity t3 = (SimpyAssemblerBlockEntity) helper.getBlockEntity(t3Rel);
+        t3.getEnergyStorage().setEnergy(1_000_000);
+        t3.getItemHandler().setStackInSlot(0, new ItemStack(ModItems.VOID_GOLD_ALLOY.get()));
+        t3.getItemHandler().setStackInSlot(1, new ItemStack(Items.GOLD_BLOCK));
+        t3.getItemHandler().setStackInSlot(2, new ItemStack(ModItems.VOID_GOLD_ALLOY.get()));
+        t3.getItemHandler().setStackInSlot(3, new ItemStack(Items.REDSTONE_BLOCK));
+        t3.getItemHandler().setStackInSlot(4, new ItemStack(ModBlocks.FERRO_FLUX_ENERGY_CELL.get()));
+        t3.getItemHandler().setStackInSlot(5, new ItemStack(Items.REDSTONE_BLOCK));
+        t3.getItemHandler().setStackInSlot(6, new ItemStack(ModItems.VOID_GOLD_ALLOY.get()));
+        t3.getItemHandler().setStackInSlot(7, new ItemStack(Items.GOLD_BLOCK));
+        t3.getItemHandler().setStackInSlot(8, new ItemStack(ModItems.VOID_GOLD_ALLOY.get()));
+
+        // Check Tier 1 paused mid-craft at tick 18
+        helper.runAfterDelay(18, () -> {
+            helper.assertTrue(t1.getStatus() == SimpyAssemblerBlockEntity.STATUS_NO_POWER,
+                    "Expected T1 Assembler paused with STATUS_NO_POWER, got " + t1.getStatus());
+            helper.assertTrue(t1.getProgress() == 10,
+                    "Expected T1 progress preserved at 10 ticks while paused, got " + t1.getProgress());
+            // Refill enough FE for the remaining 90 ticks + 10,000 reserve
+            t1.getEnergyStorage().setEnergy(21_600 + 10_000);
+        });
+
+        // Check Tier 3 finished inside 50 ticks at 6.0x speed (base 250t -> real 42t!)
+        helper.runAfterDelay(50, () -> {
+            ItemStack out3 = t3.getItemHandler().getStackInSlot(SimpyAssemblerBlockEntity.OUTPUT_SLOT);
+            helper.assertTrue(out3.is(ModBlocks.VOID_GOLD_ENERGY_CELL.asItem()) && out3.getCount() == 1,
+                    "Expected T3 (6.0x) to finish Void-Gold Energy Cell within 50t, got " + out3);
+            helper.assertTrue(t3.getEnergyStorage().getEnergyStored() == 700_000,
+                    "Expected exact 300,000 FE consumed by T3, remaining=" + t3.getEnergyStorage().getEnergyStored());
+        });
+
+        // Check Tier 1 resumed from tick 10 and finished cleanly with exact 24,000 FE total spent
+        helper.runAfterDelay(120, () -> {
+            ItemStack out1 = t1Auto.extractItem(SimpyAssemblerBlockEntity.OUTPUT_SLOT, 64, false);
+            helper.assertTrue(out1.is(ModBlocks.FERRO_FLUX_ENERGY_CONDUIT.asItem()) && out1.getCount() == 8,
+                    "Expected 8x ferro_flux_energy_conduit output, got " + out1);
+            helper.assertTrue(t1.getEnergyStorage().getEnergyStored() == 10_000,
+                    "Expected exact 24,000 FE total consumed across pause/resume, remaining=" + t1.getEnergyStorage().getEnergyStored());
+            helper.assertTrue(AssemblerTier.BASIC.getSpeedMultiplier() == 1.0
+                            && AssemblerTier.ADVANCED.getSpeedMultiplier() == 2.5
+                            && AssemblerTier.ULTIMATE.getSpeedMultiplier() == 6.0,
+                    "Assembler speed multipliers mismatch");
             helper.succeed();
         });
     }

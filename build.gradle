@@ -19,7 +19,21 @@ sourceSets.main.resources {
 }
 
 repositories {
-    // Additional repositories (e.g. JEI, Jade, Curios) can be added here if needed
+    // JEI Maven repositories (optional ATM10 TTS integration)
+    maven {
+        name = "BlameJared"
+        url = "https://maven.blamejared.com/"
+        content {
+            includeGroup "mezz.jei"
+        }
+    }
+    maven {
+        name = "ModMaven"
+        url = "https://modmaven.dev/"
+        content {
+            includeGroup "mezz.jei"
+        }
+    }
 }
 
 base {
@@ -87,7 +101,9 @@ configurations {
 }
 
 dependencies {
-    // Optional ATM10 TTS integrations can be declared here via compileOnly / localRuntime
+    // Compile against JEI 1.21.1 API only (soft runtime dependency — discovered via @JeiPlugin when JEI is installed)
+    compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
+    compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
 }
 
 var generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {

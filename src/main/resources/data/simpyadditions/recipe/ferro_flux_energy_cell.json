@@ -2,18 +2,18 @@
   "type": "minecraft:crafting_shaped",
   "category": "misc",
   "pattern": [
-    "ARA",
-    "RBR",
-    "ARA"
+    "IRI",
+    "RCR",
+    "IRI"
   ],
   "key": {
-    "A": {
-      "item": "simpyadditions:ferro_flux_alloy"
+    "I": {
+      "item": "minecraft:iron_ingot"
     },
     "R": {
       "item": "minecraft:redstone_block"
     },
-    "B": {
+    "C": {
       "item": "minecraft:copper_block"
     }
   },

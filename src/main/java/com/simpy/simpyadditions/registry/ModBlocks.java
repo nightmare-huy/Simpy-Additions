@@ -6,9 +6,11 @@ import com.simpy.simpyadditions.block.CoalGeneratorBlock;
 import com.simpy.simpyadditions.block.EnergyCellBlock;
 import com.simpy.simpyadditions.block.EnrichmentChamberBlock;
 import com.simpy.simpyadditions.block.GrowthAcceleratorBlock;
+import com.simpy.simpyadditions.block.SimpyAssemblerBlock;
 import com.simpy.simpyadditions.block.SolarPanelBlock;
 import com.simpy.simpyadditions.item.EnergyCellBlockItem;
 import com.simpy.simpyadditions.util.AlloyTier;
+import com.simpy.simpyadditions.util.AssemblerTier;
 import com.simpy.simpyadditions.util.ConduitType;
 import com.simpy.simpyadditions.util.MachineTier;
 import net.minecraft.world.item.Item;
@@ -120,6 +122,17 @@ public final class ModBlocks {
     public static final DeferredBlock<BaseConduitBlock> SIMPYRIUM_CHEMICAL_CONDUIT =
             registerConduit("simpyrium_chemical_conduit", ConduitType.CHEMICAL, AlloyTier.SIMPYRIUM);
 
+    // =========================================================================
+    // PART 3: SIMPY ASSEMBLERS (3 Progression Tiers)
+    // =========================================================================
+
+    public static final DeferredBlock<SimpyAssemblerBlock> BASIC_ASSEMBLER =
+            registerAssembler("basic_assembler", AssemblerTier.BASIC);
+    public static final DeferredBlock<SimpyAssemblerBlock> ADVANCED_ASSEMBLER =
+            registerAssembler("advanced_assembler", AssemblerTier.ADVANCED);
+    public static final DeferredBlock<SimpyAssemblerBlock> ULTIMATE_ASSEMBLER =
+            registerAssembler("ultimate_assembler", AssemblerTier.ULTIMATE);
+
     private ModBlocks() {
     }
 
@@ -161,6 +174,24 @@ public final class ModBlocks {
                         ? new Item.Properties().stacksTo(1).fireResistant()
                         : new Item.Properties().stacksTo(1)
         ));
+        return block;
+    }
+
+    private static DeferredBlock<SimpyAssemblerBlock> registerAssembler(String name, AssemblerTier tier) {
+        DeferredBlock<SimpyAssemblerBlock> block = BLOCKS.register(name, () -> new SimpyAssemblerBlock(
+                BlockBehaviour.Properties.of()
+                        .mapColor(MapColor.METAL)
+                        .strength(4.0f + tier.getLevel() * 1.5f, 10.0f + tier.getLevel() * 4.0f)
+                        .sound(SoundType.METAL)
+                        .requiresCorrectToolForDrops()
+                        .lightLevel(state -> state.getValue(SimpyAssemblerBlock.ACTIVE) ? 10 : 0),
+                tier
+        ));
+        if (tier == AssemblerTier.ULTIMATE) {
+            ModItems.ITEMS.registerSimpleBlockItem(block, new Item.Properties().fireResistant());
+        } else {
+            ModItems.ITEMS.registerSimpleBlockItem(block);
+        }
         return block;
     }
 
