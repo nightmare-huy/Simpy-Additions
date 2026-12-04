@@ -60,6 +60,8 @@ public final class ScreenshotCaptureHarness {
         WAIT_WORLD,
         BUILD_SHOWCASE,
         WAIT_SHOWCASE_SHOT,
+        POSITION_CLOSEUP_SHOT,
+        WAIT_CLOSEUP_SHOT,
         POSITION_AREA_SHOT,
         WAIT_AREA_SHOT,
         OPEN_ACC_GUI,
@@ -165,13 +167,29 @@ public final class ScreenshotCaptureHarness {
                 }
                 server.execute(() -> buildShowcaseWorld(server));
                 mc.options.hideGui = true;
-                // Isometric angle overlooking all 15 blocks (rows z = -3, 0, 3; cols x = -4..4)
-                setCameraTarget(mc, server, -5.8, BASE_Y + 5.2, 8.2, 0.2, BASE_Y + 1.1, 0.0);
+                // Closer isometric angle overlooking all 15 HD photo-textured blocks
+                setCameraTarget(mc, server, -4.4, BASE_Y + 4.4, 7.0, 0.2, BASE_Y + 1.0, 0.2);
                 advance(Stage.WAIT_SHOWCASE_SHOT);
             }
             case WAIT_SHOWCASE_SHOT -> {
                 if (framesInStage >= 35) {
                     saveScreenshot(mc, "01_all_machines_showcase.png");
+                    advance(Stage.POSITION_CLOSEUP_SHOT);
+                }
+            }
+            case POSITION_CLOSEUP_SHOT -> {
+                IntegratedServer server = mc.getSingleplayerServer();
+                if (server == null) {
+                    return;
+                }
+                mc.options.hideGui = true;
+                // Hero macro close-up of the 3-machine plinth at x = -11..-9, z = 0 (Solar + Coal + Growth Accelerator)
+                setCameraTarget(mc, server, -11.4, BASE_Y + 3.05, 3.0, -9.5, BASE_Y + 1.35, 0.5);
+                advance(Stage.WAIT_CLOSEUP_SHOT);
+            }
+            case WAIT_CLOSEUP_SHOT -> {
+                if (framesInStage >= 25) {
+                    saveScreenshot(mc, "06_closeup_hd_blocks.png");
                     advance(Stage.POSITION_AREA_SHOT);
                 }
             }
@@ -393,6 +411,35 @@ public final class ScreenshotCaptureHarness {
             if (level.getBlockEntity(p) instanceof SolarPanelBlockEntity be) {
                 be.getEnergyStorage().setEnergy(be.getEnergyStorage().getMaxEnergyStored() / 2);
             }
+        }
+
+        // 1b. Dedicated side-by-side macro close-up plinth (x = -12..-8, z = -1..2)
+        for (int px = -12; px <= -8; px++) {
+            for (int pz = -1; pz <= 2; pz++) {
+                level.setBlockAndUpdate(new BlockPos(px, BASE_Y, pz), Blocks.POLISHED_DEEPSLATE.defaultBlockState());
+                for (int y = BASE_Y + 1; y <= BASE_Y + 3; y++) {
+                    level.setBlockAndUpdate(new BlockPos(px, y, pz), Blocks.AIR.defaultBlockState());
+                }
+            }
+        }
+        BlockPos closeSolar = new BlockPos(-11, BASE_Y + 1, 0);
+        level.setBlockAndUpdate(closeSolar, ModBlocks.ELITE_SOLAR_PANEL.get().defaultBlockState());
+        BlockPos closeSolar2 = new BlockPos(-11, BASE_Y + 1, 1);
+        level.setBlockAndUpdate(closeSolar2, ModBlocks.SUPREME_SOLAR_PANEL.get().defaultBlockState());
+
+        BlockPos closeCoal = new BlockPos(-10, BASE_Y + 1, 0);
+        level.setBlockAndUpdate(closeCoal, ModBlocks.ELITE_COAL_GENERATOR.get().defaultBlockState()
+                .setValue(CoalGeneratorBlock.FACING, Direction.SOUTH)
+                .setValue(CoalGeneratorBlock.LIT, true));
+        if (level.getBlockEntity(closeCoal) instanceof CoalGeneratorBlockEntity be) {
+            be.getItemHandler().setStackInSlot(0, new ItemStack(Items.COAL_BLOCK, 32));
+        }
+
+        BlockPos closeAcc = new BlockPos(-9, BASE_Y + 1, 0);
+        level.setBlockAndUpdate(closeAcc, ModBlocks.SUPREME_GROWTH_ACCELERATOR.get().defaultBlockState()
+                .setValue(GrowthAcceleratorBlock.ACTIVE, true));
+        if (level.getBlockEntity(closeAcc) instanceof GrowthAcceleratorBlockEntity be) {
+            be.getEnergyStorage().setEnergy(be.getEnergyStorage().getMaxEnergyStored());
         }
 
         // 2. Mini 5x5 Showcase Farm centered at FARM_ACC_POS = (10, BASE_Y + 1, 0) with 3D working area box ON
