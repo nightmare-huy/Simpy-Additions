@@ -12,46 +12,46 @@ public enum MachineTier implements StringRepresentable {
             "basic", 1, ChatFormatting.GREEN, 0xFF4ADE80,
             // Growth Accelerator: radius 1 (3x3), 80t, 40 FE/t, 50,000 FE
             1, 80, 40, 50_000,
-            // Coal Generator: 40 FE/t, 40,000 FE, 1.0x
-            40, 40_000, 1.0f,
-            // Solar Panel: 20 FE/t, 20,000 FE
-            20, 20_000
+            // Coal Generator (x5): 200 FE/t, 200,000 FE, 1.0x
+            200, 200_000, 1.0f,
+            // Solar Panel (x5): 100 FE/t, 100,000 FE
+            100, 100_000
     ),
     ADVANCED(
             "advanced", 2, ChatFormatting.GOLD, 0xFFFACC15,
             // Growth Accelerator: radius 2 (5x5), 50t, 160 FE/t, 250,000 FE
             2, 50, 160, 250_000,
-            // Coal Generator: 160 FE/t, 160,000 FE, 1.2x
-            160, 160_000, 1.2f,
-            // Solar Panel: 80 FE/t, 100,000 FE
-            80, 100_000
+            // Coal Generator (x5): 800 FE/t, 800,000 FE, 1.2x
+            800, 800_000, 1.2f,
+            // Solar Panel (x5): 400 FE/t, 500,000 FE
+            400, 500_000
     ),
     ELITE(
             "elite", 3, ChatFormatting.AQUA, 0xFF38BDF8,
             // Growth Accelerator: radius 3 (7x7), 30t, 640 FE/t, 1,000,000 FE
             3, 30, 640, 1_000_000,
-            // Coal Generator: 640 FE/t, 640,000 FE, 1.5x
-            640, 640_000, 1.5f,
-            // Solar Panel: 320 FE/t, 500,000 FE
-            320, 500_000
+            // Coal Generator (x5): 3,200 FE/t, 3,200,000 FE, 1.5x
+            3_200, 3_200_000, 1.5f,
+            // Solar Panel (x5): 1,600 FE/t, 2,500,000 FE
+            1_600, 2_500_000
     ),
     ULTIMATE(
             "ultimate", 4, ChatFormatting.LIGHT_PURPLE, 0xFFC084FC,
             // Growth Accelerator: radius 5 (11x11), 15t, 2,560 FE/t, 5,000,000 FE
             5, 15, 2_560, 5_000_000,
-            // Coal Generator: 2,560 FE/t, 2,500,000 FE, 2.0x
-            2_560, 2_500_000, 2.0f,
-            // Solar Panel: 1,280 FE/t, 2,000,000 FE
-            1_280, 2_000_000
+            // Coal Generator (x6): 15,360 FE/t, 15,000,000 FE, 2.0x
+            15_360, 15_000_000, 2.0f,
+            // Solar Panel (x6): 7,680 FE/t, 12,000,000 FE
+            7_680, 12_000_000
     ),
     SUPREME(
             "supreme", 5, ChatFormatting.RED, 0xFFFF5E7E,
             // Growth Accelerator: radius 7 (15x15), 5t, 10,240 FE/t, 25,000,000 FE
             7, 5, 10_240, 25_000_000,
-            // Coal Generator: 10,240 FE/t, 10,000,000 FE, 3.0x
-            10_240, 10_000_000, 3.0f,
-            // Solar Panel: 5,120 FE/t, 10,000,000 FE
-            5_120, 10_000_000
+            // Coal Generator (x10): 102,400 FE/t, 100,000,000 FE, 3.0x
+            102_400, 100_000_000, 3.0f,
+            // Solar Panel (x10): 51,200 FE/t, 100,000,000 FE
+            51_200, 100_000_000
     );
 
     public static final Codec<MachineTier> CODEC = StringRepresentable.fromEnum(MachineTier::values);

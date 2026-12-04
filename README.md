@@ -64,22 +64,22 @@
 
 | Тир | Название | Выработка | Буфер | КПД топлива |
 | :-: | :--- | :---: | :---: | :---: |
-| 1 | Basic Coal Generator | 40 FE/t | 40,000 FE | 1.0x |
-| 2 | Advanced Coal Generator | 160 FE/t | 160,000 FE | 1.2x |
-| 3 | Elite Coal Generator | 640 FE/t | 640,000 FE | 1.5x |
-| 4 | Ultimate Coal Generator | 2,560 FE/t | 2,500,000 FE | 2.0x |
-| 5 | Simpy Supreme Coal Generator | 10,240 FE/t | 10,000,000 FE | 3.0x |
+| 1 | Basic Coal Generator | 200 FE/t *(×5)* | 200,000 FE | 1.0x |
+| 2 | Advanced Coal Generator | 800 FE/t *(×5)* | 800,000 FE | 1.2x |
+| 3 | Elite Coal Generator | 3,200 FE/t *(×5)* | 3,200,000 FE | 1.5x |
+| 4 | Ultimate Coal Generator | 15,360 FE/t *(×6)* | 15,000,000 FE | 2.0x |
+| 5 | Simpy Supreme Coal Generator | 102,400 FE/t *(×10)* | 100,000,000 FE | 3.0x |
 
 ### 3. Солнечные панели (Solar Panels) — 5 тиров
 Низкопрофильные панели (высота 6 пикселей). Генерируют FE днём при ясном небе (`level.isDay() && !level.isRaining() && level.canSeeSky(pos.above())`) и автоматически выталкивают энергию вниз и по 4 горизонтальным сторонам.
 
 | Тир | Название | Выработка | Буфер |
 | :-: | :--- | :---: | :---: |
-| 1 | Basic Solar Panel | 20 FE/t | 20,000 FE |
-| 2 | Advanced Solar Panel | 80 FE/t | 100,000 FE |
-| 3 | Elite Solar Panel | 320 FE/t | 500,000 FE |
-| 4 | Ultimate Solar Panel | 1,280 FE/t | 2,000,000 FE |
-| 5 | Simpy Supreme Solar Panel | 5,120 FE/t | 10,000,000 FE |
+| 1 | Basic Solar Panel | 100 FE/t *(×5)* | 100,000 FE |
+| 2 | Advanced Solar Panel | 400 FE/t *(×5)* | 500,000 FE |
+| 3 | Elite Solar Panel | 1,600 FE/t *(×5)* | 2,500,000 FE |
+| 4 | Ultimate Solar Panel | 7,680 FE/t *(×6)* | 12,000,000 FE |
+| 5 | Simpy Supreme Solar Panel | 51,200 FE/t *(×10)* | 100,000,000 FE |
 
 ### 4. Металлургия и Обогатительная камера (Часть 2)
 Кастомный тип рецептов `simpyadditions:enrichment` (`Recipe<EnrichmentRecipeInput>`, `MapCodec` + `StreamCodec<RegistryFriendlyByteBuf, EnrichmentRecipe>`).

@@ -237,8 +237,8 @@ public final class SimpyAdditionsGameTests {
             helper.assertTrue(helper.getBlockState(genRel).getValue(CoalGeneratorBlock.LIT),
                     "Coal Generator should be LIT while burning coal");
             int received = sinkBe.getEnergyStorage().getEnergyStored();
-            helper.assertTrue(received >= 400,
-                    "Expected Coal Generator to auto-push FE into adjacent block, received=" + received);
+            helper.assertTrue(received >= 200 * 10,
+                    "Expected Basic Coal Generator (200 FE/t) to auto-push FE into adjacent block, received=" + received);
             helper.succeed();
         });
     }
@@ -270,7 +270,10 @@ public final class SimpyAdditionsGameTests {
             helper.assertTrue(syncedMaxBurn == 60_000,
                     "Expected 3.0x efficiency lava burn time 60000 via 32-bit ContainerData sync, got " + syncedMaxBurn);
             int stored = be.getEnergyStorage().getEnergyStored();
-            helper.assertTrue(stored >= 10_240 * 3, "Expected Supreme Coal Generator to produce 10,240 FE/t, stored=" + stored);
+            helper.assertTrue(stored >= 102_400 * 3,
+                    "Expected Supreme Coal Generator to produce 102,400 FE/t (x10), stored=" + stored);
+            helper.assertTrue(MachineTier.ULTIMATE.getCoalFePerTick() == 15_360,
+                    "Expected Ultimate Coal Generator 15,360 FE/t (x6)");
             helper.succeed();
         });
     }
@@ -302,10 +305,13 @@ public final class SimpyAdditionsGameTests {
             SolarPanelBlockEntity solarBe = (SolarPanelBlockEntity) helper.getBlockEntity(solarRel);
             helper.assertTrue(solarBe.getStatus() == SolarStatus.ACTIVE,
                     "Expected SolarStatus.ACTIVE at noon with clear sky, got " + solarBe.getStatus());
-            helper.assertTrue(solarBe.getCurrentOutput() == 320,
-                    "Expected Elite Solar Panel output 320 FE/t, got " + solarBe.getCurrentOutput());
-            helper.assertTrue(sinkBe.getEnergyStorage().getEnergyStored() >= 320 * 10,
+            helper.assertTrue(solarBe.getCurrentOutput() == 1_600,
+                    "Expected Elite Solar Panel output 1,600 FE/t (x5), got " + solarBe.getCurrentOutput());
+            helper.assertTrue(sinkBe.getEnergyStorage().getEnergyStored() >= 1_600 * 10,
                     "Expected Solar Panel to auto-push FE downward, sink has " + sinkBe.getEnergyStorage().getEnergyStored());
+            helper.assertTrue(MachineTier.ULTIMATE.getSolarFePerTick() == 7_680
+                            && MachineTier.SUPREME.getSolarFePerTick() == 51_200,
+                    "Expected Ultimate (7,680 FE/t) and Supreme (51,200 FE/t) Solar Panel buffs");
 
             // Block sky directly above the panel -> must transition to BLOCKED and stop generating
             helper.setBlock(new BlockPos(3, 4, 3), Blocks.STONE);
