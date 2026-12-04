@@ -73,7 +73,7 @@ public class BaseConduitBlock extends BaseEntityBlock {
     public static final EnumProperty<ConduitSideMode> DOWN = EnumProperty.create("down", ConduitSideMode.class);
 
     public static final Map<Direction, EnumProperty<ConduitSideMode>> SIDE_PROPERTIES = new EnumMap<>(Direction.class);
-    private static final VoxelShape CORE_SHAPE = Block.box(5.0, 5.0, 5.0, 11.0, 11.0, 11.0);
+    private static final VoxelShape CORE_SHAPE = Block.box(6.0, 6.0, 6.0, 10.0, 10.0, 10.0);
     private static final Map<Direction, VoxelShape> ARM_SHAPES = new EnumMap<>(Direction.class);
     private static final Map<Direction, VoxelShape> COLLAR_SHAPES = new EnumMap<>(Direction.class);
     private static final VoxelShape[] SHAPE_CACHE = new VoxelShape[64 * 64]; // low 6 bits = arm, high 6 bits = collar
@@ -86,19 +86,19 @@ public class BaseConduitBlock extends BaseEntityBlock {
         SIDE_PROPERTIES.put(Direction.UP, UP);
         SIDE_PROPERTIES.put(Direction.DOWN, DOWN);
 
-        ARM_SHAPES.put(Direction.NORTH, Block.box(5.5, 5.5, 0.0, 10.5, 10.5, 5.5));
-        ARM_SHAPES.put(Direction.SOUTH, Block.box(5.5, 5.5, 10.5, 10.5, 10.5, 16.0));
-        ARM_SHAPES.put(Direction.WEST, Block.box(0.0, 5.5, 5.5, 5.5, 10.5, 10.5));
-        ARM_SHAPES.put(Direction.EAST, Block.box(10.5, 5.5, 5.5, 16.0, 10.5, 10.5));
-        ARM_SHAPES.put(Direction.DOWN, Block.box(5.5, 0.0, 5.5, 10.5, 5.5, 10.5));
-        ARM_SHAPES.put(Direction.UP, Block.box(5.5, 10.5, 5.5, 10.5, 16.0, 10.5));
+        ARM_SHAPES.put(Direction.NORTH, Block.box(6.5, 6.5, 0.0, 9.5, 9.5, 6.5));
+        ARM_SHAPES.put(Direction.SOUTH, Block.box(6.5, 6.5, 9.5, 9.5, 9.5, 16.0));
+        ARM_SHAPES.put(Direction.WEST, Block.box(0.0, 6.5, 6.5, 6.5, 9.5, 9.5));
+        ARM_SHAPES.put(Direction.EAST, Block.box(9.5, 6.5, 6.5, 16.0, 9.5, 9.5));
+        ARM_SHAPES.put(Direction.DOWN, Block.box(6.5, 0.0, 6.5, 9.5, 6.5, 9.5));
+        ARM_SHAPES.put(Direction.UP, Block.box(6.5, 9.5, 6.5, 9.5, 16.0, 9.5));
 
-        COLLAR_SHAPES.put(Direction.NORTH, Block.box(4.0, 4.0, 0.0, 12.0, 12.0, 2.5));
-        COLLAR_SHAPES.put(Direction.SOUTH, Block.box(4.0, 4.0, 13.5, 12.0, 12.0, 16.0));
-        COLLAR_SHAPES.put(Direction.WEST, Block.box(0.0, 4.0, 4.0, 2.5, 12.0, 12.0));
-        COLLAR_SHAPES.put(Direction.EAST, Block.box(13.5, 4.0, 4.0, 16.0, 12.0, 12.0));
-        COLLAR_SHAPES.put(Direction.DOWN, Block.box(4.0, 0.0, 4.0, 12.0, 2.5, 12.0));
-        COLLAR_SHAPES.put(Direction.UP, Block.box(4.0, 13.5, 4.0, 12.0, 16.0, 12.0));
+        COLLAR_SHAPES.put(Direction.NORTH, Block.box(5.5, 5.5, 0.0, 10.5, 10.5, 1.8));
+        COLLAR_SHAPES.put(Direction.SOUTH, Block.box(5.5, 5.5, 14.2, 10.5, 10.5, 16.0));
+        COLLAR_SHAPES.put(Direction.WEST, Block.box(0.0, 5.5, 5.5, 1.8, 10.5, 10.5));
+        COLLAR_SHAPES.put(Direction.EAST, Block.box(14.2, 5.5, 5.5, 16.0, 10.5, 10.5));
+        COLLAR_SHAPES.put(Direction.DOWN, Block.box(5.5, 0.0, 5.5, 10.5, 1.8, 10.5));
+        COLLAR_SHAPES.put(Direction.UP, Block.box(5.5, 14.2, 5.5, 10.5, 16.0, 10.5));
     }
 
     private final ConduitType conduitType;
@@ -290,12 +290,12 @@ public class BaseConduitBlock extends BaseEntityBlock {
         double ly = hitLocation.y - pos.getY();
         double lz = hitLocation.z - pos.getZ();
 
-        if (lx < 5.0 / 16.0) return Direction.WEST;
-        if (lx > 11.0 / 16.0) return Direction.EAST;
-        if (ly < 5.0 / 16.0) return Direction.DOWN;
-        if (ly > 11.0 / 16.0) return Direction.UP;
-        if (lz < 5.0 / 16.0) return Direction.NORTH;
-        if (lz > 11.0 / 16.0) return Direction.SOUTH;
+        if (lx < 6.0 / 16.0) return Direction.WEST;
+        if (lx > 10.0 / 16.0) return Direction.EAST;
+        if (ly < 6.0 / 16.0) return Direction.DOWN;
+        if (ly > 10.0 / 16.0) return Direction.UP;
+        if (lz < 6.0 / 16.0) return Direction.NORTH;
+        if (lz > 10.0 / 16.0) return Direction.SOUTH;
         return clickedFace;
     }
 
