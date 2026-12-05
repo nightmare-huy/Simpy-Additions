@@ -121,6 +121,8 @@ public final class SimplyAdditionsGameTests {
                 helper.setBlock(new BlockPos(x, 0, z), Blocks.STONE);
             }
         }
+        // Overhead glowstone guarantees light >= 8 for wheat even when Forge 1.20.1 GameTestServer runs below terrain/unlit sky
+        helper.setBlock(new BlockPos(2, 4, 3), Blocks.GLOWSTONE);
 
         // Place Supreme Growth Accelerator in center at y=2 (interval = 5 ticks)
         BlockPos accRel = new BlockPos(3, 2, 3);
@@ -306,6 +308,14 @@ public final class SimplyAdditionsGameTests {
         sinkBe.cycleRedstoneMode(); // HIGH_SIGNAL (paused)
 
         BlockPos solarAbs = helper.absolutePos(solarRel);
+        // Clear any overhead blocks above the test structure in Forge 1.20.1 GameTestServer (runs at y=-60)
+        int topY = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, solarAbs.getX(), solarAbs.getZ());
+        for (int y = solarAbs.getY() + 1; y < Math.min(topY + 2, level.getMaxBuildHeight()); y++) {
+            BlockPos skyPos = new BlockPos(solarAbs.getX(), y, solarAbs.getZ());
+            if (!level.getBlockState(skyPos).isAir()) {
+                level.setBlock(skyPos, Blocks.AIR.defaultBlockState(), 3);
+            }
+        }
         helper.assertTrue(getBlockCap(level, solarAbs, ForgeCapabilities.ENERGY, Direction.UP) == null,
                 "Solar Panel UP face must NOT expose IEnergyStorage");
         helper.assertTrue(getBlockCap(level, solarAbs, ForgeCapabilities.ENERGY, Direction.DOWN) != null,
@@ -316,7 +326,10 @@ public final class SimplyAdditionsGameTests {
         helper.runAfterDelay(15, () -> {
             SolarPanelBlockEntity solarBe = (SolarPanelBlockEntity) helper.getBlockEntity(solarRel);
             helper.assertTrue(solarBe.getStatus() == SolarStatus.ACTIVE,
-                    "Expected SolarStatus.ACTIVE at noon with clear sky, got " + solarBe.getStatus());
+                    "Expected SolarStatus.ACTIVE at noon with clear sky, got " + solarBe.getStatus()
+                            + " (pos=" + solarAbs + ", canSeeSky=" + level.canSeeSky(solarAbs.above())
+                            + ", skyLight=" + level.getBrightness(net.minecraft.world.level.LightLayer.SKY, solarAbs.above())
+                            + ", worldSurface=" + level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, solarAbs.getX(), solarAbs.getZ()) + ")");
             helper.assertTrue(solarBe.getCurrentOutput() == 1_600,
                     "Expected Elite Solar Panel output 1,600 FE/t (x5), got " + solarBe.getCurrentOutput());
             helper.assertTrue(sinkBe.getEnergyStorage().getEnergyStored() >= 1_600 * 10,
