@@ -308,12 +308,24 @@ public final class SimplyAdditionsGameTests {
         sinkBe.cycleRedstoneMode(); // HIGH_SIGNAL (paused)
 
         BlockPos solarAbs = helper.absolutePos(solarRel);
-        // Clear any overhead blocks above the test structure in Forge 1.20.1 GameTestServer (runs at y=-60)
-        int topY = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, solarAbs.getX(), solarAbs.getZ());
-        for (int y = solarAbs.getY() + 1; y < Math.min(topY + 2, level.getMaxBuildHeight()); y++) {
+        // Forge 1.20.1 GameTestServer runs structures underground at y=-60 in a normal Overworld (can be below ocean/aquifer!).
+        // Open a vertical air shaft to the sky and seal adjacent fluids with glass so water/lava cannot flow back in.
+        int maxTopY = level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, solarAbs.getX(), solarAbs.getZ());
+        for (Direction horiz : Direction.Plane.HORIZONTAL) {
+            BlockPos adj = solarAbs.relative(horiz);
+            maxTopY = Math.max(maxTopY, level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, adj.getX(), adj.getZ()));
+        }
+        int sealMaxY = Math.min(maxTopY + 2, level.getMaxBuildHeight());
+        for (int y = solarAbs.getY() + 1; y < sealMaxY; y++) {
+            for (Direction horiz : Direction.Plane.HORIZONTAL) {
+                BlockPos wallPos = new BlockPos(solarAbs.getX() + horiz.getStepX(), y, solarAbs.getZ() + horiz.getStepZ());
+                if (!level.getFluidState(wallPos).isEmpty()) {
+                    level.setBlock(wallPos, Blocks.GLASS.defaultBlockState(), 2);
+                }
+            }
             BlockPos skyPos = new BlockPos(solarAbs.getX(), y, solarAbs.getZ());
-            if (!level.getBlockState(skyPos).isAir()) {
-                level.setBlock(skyPos, Blocks.AIR.defaultBlockState(), 3);
+            if (!level.getBlockState(skyPos).isAir() || !level.getFluidState(skyPos).isEmpty()) {
+                level.setBlock(skyPos, Blocks.AIR.defaultBlockState(), 2);
             }
         }
         helper.assertTrue(getBlockCap(level, solarAbs, ForgeCapabilities.ENERGY, Direction.UP) == null,
@@ -323,7 +335,7 @@ public final class SimplyAdditionsGameTests {
         helper.assertTrue(getBlockCap(level, solarAbs, ForgeCapabilities.ENERGY, Direction.NORTH) != null,
                 "Solar Panel horizontal faces must expose IEnergyStorage");
 
-        helper.runAfterDelay(15, () -> {
+        helper.runAfterDelay(25, () -> {
             SolarPanelBlockEntity solarBe = (SolarPanelBlockEntity) helper.getBlockEntity(solarRel);
             helper.assertTrue(solarBe.getStatus() == SolarStatus.ACTIVE,
                     "Expected SolarStatus.ACTIVE at noon with clear sky, got " + solarBe.getStatus()
@@ -340,7 +352,7 @@ public final class SimplyAdditionsGameTests {
 
             // Block sky directly above the panel -> must transition to BLOCKED and stop generating
             helper.setBlock(new BlockPos(3, 4, 3), Blocks.STONE);
-            helper.runAfterDelay(5, () -> {
+            helper.runAfterDelay(10, () -> {
                 helper.assertTrue(solarBe.getStatus() == SolarStatus.BLOCKED,
                         "Expected SolarStatus.BLOCKED when stone covers sky, got " + solarBe.getStatus());
                 helper.assertTrue(solarBe.getCurrentOutput() == 0,

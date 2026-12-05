@@ -19,7 +19,6 @@ import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.util.LazyOptional;
@@ -144,7 +143,7 @@ public class SolarPanelBlockEntity extends BlockEntity implements MenuProvider {
         if (!level.dimensionType().hasSkyLight()) {
             return SolarStatus.NO_SKYLIGHT;
         }
-        if (!hasClearSky(level, pos)) {
+        if (!level.canSeeSky(pos.above())) {
             return SolarStatus.BLOCKED;
         }
         if (!level.isDay()) {
@@ -154,17 +153,6 @@ public class SolarPanelBlockEntity extends BlockEntity implements MenuProvider {
             return SolarStatus.RAINING;
         }
         return SolarStatus.ACTIVE;
-    }
-
-    private static boolean hasClearSky(Level level, BlockPos pos) {
-        BlockPos above = pos.above();
-        if (level.canSeeSky(above)) {
-            return true;
-        }
-        // Fallback for freshly generated chunks / headless 1.20.1 GameTestServer where async sky light
-        // has not flushed yet even though WORLD_SURFACE confirms no non-air blocks exist above.
-        int topY = level.getHeight(Heightmap.Types.WORLD_SURFACE, above.getX(), above.getZ());
-        return topY <= above.getY();
     }
 
     // --- Accessors ---
