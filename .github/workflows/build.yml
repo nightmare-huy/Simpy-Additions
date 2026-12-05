@@ -97,3 +97,11 @@ jobs:
             run/logs/
             run/crash-reports/
           if-no-files-found: ignore
+
+      - name: Surface GameTest failure excerpt
+        if: failure()
+        run: |
+          if [ -f run/logs/latest.log ]; then
+            EXCERPT=$(grep -iE 'failed|required tests|GameTest|ERROR|FATAL|Exception|Assertion' run/logs/latest.log | tail -n 35 | tr '\n' ' | ' | head -c 1800)
+            echo "::error title=GameTest Log::$EXCERPT"
+          fi
