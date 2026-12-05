@@ -136,8 +136,13 @@ jobs:
             echo "::error title=Gradle Build Error::$EXCERPT"
           fi
           if [ -f run/logs/latest.log ]; then
-            EXCERPT=$(grep -iE 'failed|required tests|GameTest|ERROR|FATAL|Exception|Assertion|Caused by' run/logs/latest.log | tail -n 35 | tr '\n' ' | ' | head -c 2500)
-            echo "::error title=GameTest Log::$EXCERPT"
+            TEST_LINES=$(grep -E 'LogTestReporter|required tests|GameTestServer|GameTestBatchRunner|Simply Additions' run/logs/latest.log | tail -n 30 | tr '\n' ' | ' | head -c 2500)
+            if [ -n "$TEST_LINES" ]; then
+              echo "::error title=GameTest Results::$TEST_LINES"
+            else
+              EXCERPT=$(grep -iE 'failed|ERROR|FATAL|Exception|Assertion|Caused by' run/logs/latest.log | grep -v 'server.properties' | tail -n 25 | tr '\n' ' | ' | head -c 2500)
+              echo "::error title=GameTest Log::$EXCERPT"
+            fi
           elif [ -f /tmp/gradle-gametest-1.20.1.log ]; then
             EXCERPT=$(grep -iE 'FAILURE:|ERROR|Exception|Caused by|What went wrong:|> ' /tmp/gradle-gametest-1.20.1.log | tail -n 35 | tr '\n' ' | ' | head -c 2500)
             echo "::error title=GameTest Gradle Output::$EXCERPT"
