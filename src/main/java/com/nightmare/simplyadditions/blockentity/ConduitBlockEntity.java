@@ -241,11 +241,14 @@ public class ConduitBlockEntity extends BlockEntity {
         if (data == null) {
             return ConduitSideMode.NONE;
         }
-        // For single primary conduit, keep authoritative consistency with BlockState if available
-        if (type == primaryType && channels.size() == 1 && getBlockState().getBlock() instanceof BaseConduitBlock) {
-            ConduitSideMode stateMode = getBlockState().getValue(BaseConduitBlock.propertyFor(dir));
-            if (stateMode != data.sideModes[dir.get3DDataValue()]) {
-                data.sideModes[dir.get3DDataValue()] = stateMode;
+        // For single primary conduit, read authoritative live chunk BlockState (never stale cached getBlockState())
+        if (type == primaryType && channels.size() == 1) {
+            BlockState liveState = level != null ? level.getBlockState(worldPosition) : getBlockState();
+            if (liveState.getBlock() instanceof BaseConduitBlock) {
+                ConduitSideMode stateMode = liveState.getValue(BaseConduitBlock.propertyFor(dir));
+                if (stateMode != data.sideModes[dir.get3DDataValue()]) {
+                    data.sideModes[dir.get3DDataValue()] = stateMode;
+                }
             }
         }
         return data.sideModes[dir.get3DDataValue()];
@@ -287,7 +290,7 @@ public class ConduitBlockEntity extends BlockEntity {
 
     public void syncToClients() {
         if (level != null && !level.isClientSide) {
-            BlockState state = getBlockState();
+            BlockState state = level.getBlockState(worldPosition);
             level.sendBlockUpdated(worldPosition, state, state, Block.UPDATE_ALL);
         }
     }
@@ -300,7 +303,7 @@ public class ConduitBlockEntity extends BlockEntity {
         if (level == null || level.isClientSide) {
             return;
         }
-        BlockState state = getBlockState();
+        BlockState state = level.getBlockState(worldPosition);
         if (!(state.getBlock() instanceof BaseConduitBlock)) {
             return;
         }
@@ -972,12 +975,24 @@ public class ConduitBlockEntity extends BlockEntity {
             if (!level.isLoaded(current)) {
                 continue;
             }
+            BlockState state = level.getBlockState(current);
+            if (!(state.getBlock() instanceof BaseConduitBlock cb)) {
+                continue;
+            }
             BlockEntity rawBe = level.getBlockEntity(current);
-            if (!(rawBe instanceof ConduitBlockEntity cbe) || !cbe.hasChannel(type)) {
+            ConduitBlockEntity cbe = rawBe instanceof ConduitBlockEntity c ? c : null;
+            boolean bundled = cbe != null && cbe.isBundled();
+            if (bundled) {
+                if (!cbe.hasChannel(type)) {
+                    continue;
+                }
+            } else if (cb.getConduitType() != type) {
                 continue;
             }
             for (Direction dir : DIRECTIONS) {
-                ConduitSideMode mode = cbe.getSideMode(type, dir);
+                ConduitSideMode mode = bundled
+                        ? cbe.getSideMode(type, dir)
+                        : state.getValue(BaseConduitBlock.propertyFor(dir));
                 BlockPos next = current.relative(dir);
                 if (mode == ConduitSideMode.CONNECT) {
                     if (visited.size() < MAX_NETWORK_NODES && visited.add(next)) {
@@ -1089,11 +1104,12 @@ public class ConduitBlockEntity extends BlockEntity {
             ChannelData primary = new ChannelData(primaryDefaultTier);
             int extractMask = tag.getInt("ExtractMask");
             int whitelistMask = tag.getInt("WhitelistMask");
+            BlockState liveState = level != null ? level.getBlockState(worldPosition) : getBlockState();
             for (int i = 0; i < 6; i++) {
                 primary.extractSides[i] = (extractMask & (1 << i)) != 0;
                 primary.whitelistSides[i] = (whitelistMask & (1 << i)) != 0;
-                if (getBlockState().getBlock() instanceof BaseConduitBlock) {
-                    primary.sideModes[i] = getBlockState().getValue(BaseConduitBlock.propertyFor(Direction.from3DDataValue(i)));
+                if (liveState.getBlock() instanceof BaseConduitBlock) {
+                    primary.sideModes[i] = liveState.getValue(BaseConduitBlock.propertyFor(Direction.from3DDataValue(i)));
                 }
             }
             readFiltersInto(tag, primary, registries);
