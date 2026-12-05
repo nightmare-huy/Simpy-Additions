@@ -773,7 +773,7 @@ public final class SimplyAdditionsGameTests {
         // Check Tier 3 finished inside 50 ticks at 6.0x speed (base 250t -> real 42t!)
         helper.runAfterDelay(50, () -> {
             ItemStack out3 = t3.getItemHandler().getStackInSlot(SimplyAssemblerBlockEntity.OUTPUT_SLOT);
-            helper.assertTrue(out3.is(ModBlocks.VOID_GOLD_ENERGY_CELL.asItem()) && out3.getCount() == 1,
+            helper.assertTrue(out3.is(ModBlocks.VOID_GOLD_ENERGY_CELL.get().asItem()) && out3.getCount() == 1,
                     "Expected T3 (6.0x) to finish Void-Gold Energy Cell within 50t, got " + out3);
             helper.assertTrue(t3.getEnergyStorage().getEnergyStored() == 700_000,
                     "Expected exact 300,000 FE consumed by T3, remaining=" + t3.getEnergyStorage().getEnergyStored());
@@ -782,7 +782,7 @@ public final class SimplyAdditionsGameTests {
         // Check Tier 1 resumed from tick 10 and finished cleanly with exact 24,000 FE total spent
         helper.runAfterDelay(120, () -> {
             ItemStack out1 = t1Auto.extractItem(SimplyAssemblerBlockEntity.OUTPUT_SLOT, 64, false);
-            helper.assertTrue(out1.is(ModBlocks.FERRO_FLUX_ENERGY_CONDUIT.asItem()) && out1.getCount() == 8,
+            helper.assertTrue(out1.is(ModBlocks.FERRO_FLUX_ENERGY_CONDUIT.get().asItem()) && out1.getCount() == 8,
                     "Expected 8x ferro_flux_energy_conduit output, got " + out1);
             helper.assertTrue(t1.getEnergyStorage().getEnergyStored() == 10_000,
                     "Expected exact 24,000 FE total consumed across pause/resume, remaining=" + t1.getEnergyStorage().getEnergyStored());
