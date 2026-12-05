@@ -116,8 +116,18 @@
   "gui.simplyadditions.filter.whitelist": "Mode: Whitelist",
   "gui.simplyadditions.filter.clear": "Clear",
 
+  "conduit_type.simplyadditions.energy": "Energy",
+  "conduit_type.simplyadditions.item": "Item",
+  "conduit_type.simplyadditions.fluid": "Fluid",
+  "conduit_type.simplyadditions.chemical": "Chemical",
+
   "message.simplyadditions.conduit.mode_extract": "Conduit (%s): EXTRACT (Right-click for filter)",
   "message.simplyadditions.conduit.mode_insert": "Conduit (%s): INSERT",
+  "message.simplyadditions.conduit.bundle_mode_extract": "%s Conduit (%s): EXTRACT (Right-click for filter)",
+  "message.simplyadditions.conduit.bundle_mode_insert": "%s Conduit (%s): INSERT",
+  "message.simplyadditions.conduit.bundle_added": "Added to bundle: %s (%s/4)",
+  "message.simplyadditions.conduit.bundle_removed": "Removed from bundle: %s",
+  "message.simplyadditions.conduit.bundle_upgraded": "Upgraded conduit to %s",
   "message.simplyadditions.conduit.no_endpoint": "No compatible container on that side",
 
   "tooltip.simplyadditions.tier": "Tier %s",
@@ -144,6 +154,7 @@
   "tooltip.simplyadditions.conduit.rate": "Throughput: %s",
   "tooltip.simplyadditions.conduit.item_rate": "Speed: %s items / %s tick(s)",
   "tooltip.simplyadditions.conduit.mekanism": "Supports Mekanism unified chemicals (soft dep)",
+  "tooltip.simplyadditions.conduit.bundle_hint": "RMB on another conduit: combine up to 4 in 1 block (Shift+Wrench: remove)",
   "tooltip.simplyadditions.conduit.hint": "Shift+RMB / Wrench: toggle EXTRACT | RMB: Filter",
 
   "tooltip.simplyadditions.accelerator.area": "Max Zone: R%s (%sx%sx%s, Y: %s..+%s)",

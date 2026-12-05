@@ -8,10 +8,12 @@ import com.nightmare.simplyadditions.client.screen.EnrichmentChamberScreen;
 import com.nightmare.simplyadditions.client.screen.GrowthAcceleratorScreen;
 import com.nightmare.simplyadditions.client.screen.SimplyAssemblerScreen;
 import com.nightmare.simplyadditions.client.screen.SolarPanelScreen;
+import com.nightmare.simplyadditions.registry.ModBlockEntities;
 import com.nightmare.simplyadditions.registry.ModMenus;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 
 /**
@@ -31,5 +33,10 @@ public final class SimplyAdditionsClient {
         event.register(ModMenus.ENERGY_CELL.get(), EnergyCellScreen::new);
         event.register(ModMenus.CONDUIT_FILTER.get(), ConduitFilterScreen::new);
         event.register(ModMenus.SIMPLY_ASSEMBLER.get(), SimplyAssemblerScreen::new);
+    }
+
+    @SubscribeEvent
+    public static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
+        event.registerBlockEntityRenderer(ModBlockEntities.CONDUIT.get(), ConduitBundleRenderer::new);
     }
 }

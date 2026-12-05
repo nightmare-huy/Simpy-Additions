@@ -24,6 +24,8 @@ import com.nightmare.simplyadditions.client.screen.SimplyAssemblerScreen;
 import com.nightmare.simplyadditions.client.screen.SolarPanelScreen;
 import com.nightmare.simplyadditions.registry.ModBlocks;
 import com.nightmare.simplyadditions.registry.ModItems;
+import com.nightmare.simplyadditions.util.AlloyTier;
+import com.nightmare.simplyadditions.util.ConduitType;
 import com.nightmare.simplyadditions.util.SideIoMode;
 import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.client.Minecraft;
@@ -720,15 +722,26 @@ public final class ScreenshotCaptureHarness {
         ModBlocks.VOID_GOLD_ITEM_CONDUIT.get().toggleExtractMode(
                 level, PART2_PIPE_POS, level.getBlockState(PART2_PIPE_POS), Direction.WEST, null);
 
-        // Right front display (x = 1..4, z = -9): Fluid & Chemical Conduit tiers
-        level.setBlockAndUpdate(new BlockPos(2, BASE_Y + 1, -9), ModBlocks.FERRO_FLUX_FLUID_CONDUIT.get().defaultBlockState());
-        level.setBlockAndUpdate(new BlockPos(3, BASE_Y + 1, -9), ModBlocks.FERRO_FLUX_FLUID_CONDUIT.get().defaultBlockState());
-        level.setBlockAndUpdate(new BlockPos(2, BASE_Y + 1, -8), ModBlocks.SIMPLYRIUM_CHEMICAL_CONDUIT.get().defaultBlockState());
-        level.setBlockAndUpdate(new BlockPos(3, BASE_Y + 1, -8), ModBlocks.SIMPLYRIUM_CHEMICAL_CONDUIT.get().defaultBlockState());
-        ModBlocks.FERRO_FLUX_FLUID_CONDUIT.get().refreshConnections(level, new BlockPos(2, BASE_Y + 1, -9));
-        ModBlocks.FERRO_FLUX_FLUID_CONDUIT.get().refreshConnections(level, new BlockPos(3, BASE_Y + 1, -9));
-        ModBlocks.SIMPLYRIUM_CHEMICAL_CONDUIT.get().refreshConnections(level, new BlockPos(2, BASE_Y + 1, -8));
-        ModBlocks.SIMPLYRIUM_CHEMICAL_CONDUIT.get().refreshConnections(level, new BlockPos(3, BASE_Y + 1, -8));
+        // Right front display (x = 2..3, z = -9..-8): Ender IO-style multi-conduit bundles in ONE block!
+        // z = -9: 2-in-1 Fluid + Energy bundle; z = -8: 4-in-1 Energy + Item + Fluid + Chemical bundle
+        for (int bx : new int[]{2, 3}) {
+            BlockPos pairPos = new BlockPos(bx, BASE_Y + 1, -9);
+            level.setBlockAndUpdate(pairPos, ModBlocks.FERRO_FLUX_FLUID_CONDUIT.get().defaultBlockState());
+            if (level.getBlockEntity(pairPos) instanceof ConduitBlockEntity pbe) {
+                pbe.addChannel(ConduitType.ENERGY, AlloyTier.FERRO_FLUX);
+            }
+            BlockPos quadPos = new BlockPos(bx, BASE_Y + 1, -8);
+            level.setBlockAndUpdate(quadPos, ModBlocks.SIMPLYRIUM_ENERGY_CONDUIT.get().defaultBlockState());
+            if (level.getBlockEntity(quadPos) instanceof ConduitBlockEntity qbe) {
+                qbe.addChannel(ConduitType.ITEM, AlloyTier.VOID_GOLD);
+                qbe.addChannel(ConduitType.FLUID, AlloyTier.FERRO_FLUX);
+                qbe.addChannel(ConduitType.CHEMICAL, AlloyTier.SIMPLYRIUM);
+            }
+        }
+        for (int bx : new int[]{2, 3}) {
+            ModBlocks.FERRO_FLUX_FLUID_CONDUIT.get().refreshConnections(level, new BlockPos(bx, BASE_Y + 1, -9));
+            ModBlocks.SIMPLYRIUM_ENERGY_CONDUIT.get().refreshConnections(level, new BlockPos(bx, BASE_Y + 1, -8));
+        }
 
         // 4. Part 3 Showcase Platform (x = 6..14, z = -13..-8): 3-Tier Simply Assemblers + overhead conduit bus
         for (int x = 6; x <= 14; x++) {

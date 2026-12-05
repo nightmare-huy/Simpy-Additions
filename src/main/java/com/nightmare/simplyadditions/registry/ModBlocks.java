@@ -227,6 +227,34 @@ public final class ModBlocks {
         return block;
     }
 
+    /**
+     * Resolves the registered {@link BaseConduitBlock} for a given {@link ConduitType} and {@link AlloyTier}.
+     */
+    public static BaseConduitBlock getConduitBlock(ConduitType type, AlloyTier tier) {
+        return switch (type) {
+            case ENERGY -> switch (tier) {
+                case FERRO_FLUX -> FERRO_FLUX_ENERGY_CONDUIT.get();
+                case VOID_GOLD -> VOID_GOLD_ENERGY_CONDUIT.get();
+                case SIMPLYRIUM -> SIMPLYRIUM_ENERGY_CONDUIT.get();
+            };
+            case ITEM -> switch (tier) {
+                case FERRO_FLUX -> FERRO_FLUX_ITEM_CONDUIT.get();
+                case VOID_GOLD -> VOID_GOLD_ITEM_CONDUIT.get();
+                case SIMPLYRIUM -> SIMPLYRIUM_ITEM_CONDUIT.get();
+            };
+            case FLUID -> switch (tier) {
+                case FERRO_FLUX -> FERRO_FLUX_FLUID_CONDUIT.get();
+                case VOID_GOLD -> VOID_GOLD_FLUID_CONDUIT.get();
+                case SIMPLYRIUM -> SIMPLYRIUM_FLUID_CONDUIT.get();
+            };
+            case CHEMICAL -> switch (tier) {
+                case FERRO_FLUX -> FERRO_FLUX_CHEMICAL_CONDUIT.get();
+                case VOID_GOLD -> VOID_GOLD_CHEMICAL_CONDUIT.get();
+                case SIMPLYRIUM -> SIMPLYRIUM_CHEMICAL_CONDUIT.get();
+            };
+        };
+    }
+
     public static void register(IEventBus modEventBus) {
         // Seamless world-save migration from v1.0.0–v1.0.2 (simpyadditions:* -> simplyadditions:*)
         BLOCKS.getEntries().forEach(holder -> {

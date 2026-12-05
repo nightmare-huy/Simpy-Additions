@@ -20,8 +20,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
 /**
- * 9-slot ghost-item Blacklist/Whitelist filter menu for a conduit's {@code EXTRACT} face.
- * Clicking a filter slot copies 1 ghost icon from the player's cursor without consuming items.
+ * 9-slot ghost-item Blacklist/Whitelist filter menu for a conduit channel's {@code EXTRACT} face
+ * (works on both standalone conduits and multi-conduit bundles).
  */
 public class ConduitFilterMenu extends AbstractContainerMenu {
     public static final int FILTER_X = 25;
@@ -40,18 +40,43 @@ public class ConduitFilterMenu extends AbstractContainerMenu {
     private final ContainerData data;
 
     public ConduitFilterMenu(int containerId, Inventory playerInventory, FriendlyByteBuf extraData) {
-        this(containerId, playerInventory,
-                resolveBlockEntity(playerInventory, extraData.readBlockPos()),
-                Direction.from3DDataValue(Math.floorMod(extraData.readVarInt(), 6)));
+        this(containerId, playerInventory, readPacket(playerInventory, extraData));
+    }
+
+    private record PacketArgs(ConduitBlockEntity be, Direction side, ConduitType type) {
+    }
+
+    private static PacketArgs readPacket(Inventory inv, FriendlyByteBuf buf) {
+        ConduitBlockEntity be = resolveBlockEntity(inv, buf.readBlockPos());
+        Direction side = Direction.from3DDataValue(Math.floorMod(buf.readVarInt(), 6));
+        ConduitType[] types = ConduitType.values();
+        ConduitType type = buf.isReadable()
+                ? types[Math.floorMod(buf.readVarInt(), types.length)]
+                : be.getConduitType();
+        return new PacketArgs(be, side, type);
+    }
+
+    private ConduitFilterMenu(int containerId, Inventory playerInventory, PacketArgs args) {
+        this(containerId, playerInventory, args.be(), args.type(), args.side());
     }
 
     public ConduitFilterMenu(int containerId, Inventory playerInventory, ConduitBlockEntity blockEntity, Direction side) {
+        this(containerId, playerInventory, blockEntity, blockEntity.getConduitType(), side);
+    }
+
+    public ConduitFilterMenu(
+            int containerId,
+            Inventory playerInventory,
+            ConduitBlockEntity blockEntity,
+            ConduitType conduitType,
+            Direction side
+    ) {
         super(ModMenus.CONDUIT_FILTER.get(), containerId);
         this.blockEntity = blockEntity;
         this.blockPos = blockEntity.getBlockPos();
         this.side = side;
-        this.conduitType = blockEntity.getConduitType();
-        this.tier = blockEntity.getTier();
+        this.conduitType = conduitType;
+        this.tier = blockEntity.getTier(conduitType);
         this.access = blockEntity.getLevel() != null
                 ? ContainerLevelAccess.create(blockEntity.getLevel(), this.blockPos)
                 : ContainerLevelAccess.NULL;
@@ -59,13 +84,13 @@ public class ConduitFilterMenu extends AbstractContainerMenu {
         syncFilterFromBlockEntity();
 
         this.data = new ContainerData() {
-            private int clientWhitelist = blockEntity.isWhitelist(side) ? 1 : 0;
+            private int clientWhitelist = blockEntity.isWhitelist(conduitType, side) ? 1 : 0;
 
             @Override
             public int get(int index) {
                 if (index == 0) {
                     return blockEntity.getLevel() != null && !blockEntity.getLevel().isClientSide
-                            ? (blockEntity.isWhitelist(side) ? 1 : 0)
+                            ? (blockEntity.isWhitelist(conduitType, side) ? 1 : 0)
                             : clientWhitelist;
                 }
                 return 0;
@@ -75,7 +100,7 @@ public class ConduitFilterMenu extends AbstractContainerMenu {
             public void set(int index, int value) {
                 if (index == 0) {
                     clientWhitelist = value != 0 ? 1 : 0;
-                    blockEntity.setWhitelist(side, value != 0);
+                    blockEntity.setWhitelist(conduitType, side, value != 0);
                 }
             }
 
@@ -128,7 +153,7 @@ public class ConduitFilterMenu extends AbstractContainerMenu {
 
     public void syncFilterFromBlockEntity() {
         for (int i = 0; i < ConduitBlockEntity.FILTER_SLOTS; i++) {
-            ghostContainer.setItem(i, blockEntity.getFilterSlot(side, i).copy());
+            ghostContainer.setItem(i, blockEntity.getFilterSlot(conduitType, side, i).copy());
         }
     }
 
@@ -138,11 +163,11 @@ public class ConduitFilterMenu extends AbstractContainerMenu {
             ItemStack carried = getCarried();
             if (carried.isEmpty() || button == 1) {
                 ghostContainer.setItem(slotId, ItemStack.EMPTY);
-                blockEntity.setFilterSlot(side, slotId, ItemStack.EMPTY);
+                blockEntity.setFilterSlot(conduitType, side, slotId, ItemStack.EMPTY);
             } else {
                 ItemStack ghost = carried.copyWithCount(1);
                 ghostContainer.setItem(slotId, ghost);
-                blockEntity.setFilterSlot(side, slotId, ghost);
+                blockEntity.setFilterSlot(conduitType, side, slotId, ghost);
             }
             broadcastChanges();
             return;
@@ -156,7 +181,6 @@ public class ConduitFilterMenu extends AbstractContainerMenu {
             Slot slot = this.slots.get(index);
             if (slot.hasItem()) {
                 ItemStack source = slot.getItem();
-                // Copy into first empty ghost filter slot if not already present
                 for (int i = 0; i < ConduitBlockEntity.FILTER_SLOTS; i++) {
                     if (ItemStack.isSameItem(ghostContainer.getItem(i), source)) {
                         return ItemStack.EMPTY;
@@ -166,7 +190,7 @@ public class ConduitFilterMenu extends AbstractContainerMenu {
                     if (ghostContainer.getItem(i).isEmpty()) {
                         ItemStack ghost = source.copyWithCount(1);
                         ghostContainer.setItem(i, ghost);
-                        blockEntity.setFilterSlot(side, i, ghost);
+                        blockEntity.setFilterSlot(conduitType, side, i, ghost);
                         broadcastChanges();
                         break;
                     }
@@ -200,6 +224,7 @@ public class ConduitFilterMenu extends AbstractContainerMenu {
     public boolean stillValid(Player player) {
         return this.access.evaluate((level, pos) ->
                 level.getBlockState(pos).getBlock() instanceof BaseConduitBlock
+                        && blockEntity.hasChannel(conduitType)
                         && player.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) <= 64.0, true);
     }
 }

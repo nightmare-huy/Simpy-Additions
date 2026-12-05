@@ -42,9 +42,17 @@ public class SimplyWrenchItem extends Item {
 
         if (state.getBlock() instanceof BaseConduitBlock conduitBlock) {
             if (!level.isClientSide && player != null) {
-                Direction targetSide = conduitBlock.getTargetedSide(pos, context.getClickLocation(), context.getClickedFace());
-                conduitBlock.toggleExtractMode(level, pos, state, targetSide, player);
-                level.playSound(null, pos, SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, 0.6f, 1.25f);
+                if (player.isShiftKeyDown() && state.getValue(BaseConduitBlock.BUNDLED)) {
+                    conduitBlock.popChannelFromBundle(level, pos, context.getClickLocation(), context.getClickedFace(), player);
+                } else {
+                    Direction targetSide = conduitBlock.getTargetedSide(pos, context.getClickLocation(), context.getClickedFace());
+                    var targetType = level.getBlockEntity(pos) instanceof com.nightmare.simplyadditions.blockentity.ConduitBlockEntity be
+                            ? conduitBlock.getTargetedChannel(be, pos, context.getClickLocation(), targetSide, true)
+                            : conduitBlock.getConduitType();
+                    if (conduitBlock.toggleExtractMode(level, pos, state, targetSide, targetType, player)) {
+                        level.playSound(null, pos, SoundEvents.LEVER_CLICK, SoundSource.BLOCKS, 0.6f, 1.25f);
+                    }
+                }
             }
             return InteractionResult.sidedSuccess(level.isClientSide);
         }

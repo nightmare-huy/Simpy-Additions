@@ -5,6 +5,7 @@ import com.nightmare.simplyadditions.compat.MekanismChemicalBridge;
 import com.nightmare.simplyadditions.energy.LongEnergyStorage;
 import com.nightmare.simplyadditions.menu.ConduitFilterMenu;
 import com.nightmare.simplyadditions.registry.ModBlockEntities;
+import com.nightmare.simplyadditions.registry.ModBlocks;
 import com.nightmare.simplyadditions.util.AlloyTier;
 import com.nightmare.simplyadditions.util.ConduitSideMode;
 import com.nightmare.simplyadditions.util.ConduitType;
@@ -15,7 +16,11 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.entity.player.Inventory;
@@ -23,8 +28,10 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.energy.IEnergyStorage;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -36,108 +43,410 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.EnumMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Queue;
 import java.util.Set;
 
 /**
- * High-speed Supercharged Conduit BlockEntity handling Energy, Item, Fluid, and Mekanism Chemical transfer.
+ * High-speed Supercharged Conduit BlockEntity supporting Ender IO-style multi-conduit bundles:
+ * up to all 4 {@link ConduitType} channels (Energy, Item, Fluid, Mekanism Chemical) may coexist
+ * inside a single block space, each with its own {@link AlloyTier}, 6-side connection modes,
+ * {@code EXTRACT}/{@code INSERT} flags, and 9-slot Blacklist/Whitelist ghost filters.
  * <ul>
- *     <li>Uses BFS traversal across contiguous conduits of the same {@link ConduitType} (up to {@value #MAX_NETWORK_NODES}).</li>
- *     <li>Each {@code EXTRACT} side stores its own 9-slot ghost filter and Blacklist/Whitelist mode.</li>
- *     <li>All Energy and Chemical throughput math uses 64-bit {@code long} to prevent {@code int} overflow on Tier 3.</li>
+ *     <li>Single-conduit blocks remain 100% compatible with baked multipart JSON models and legacy saves.</li>
+ *     <li>BFS traversal seamlessly crosses standalone conduits and 2/3/4-way bundles alike.</li>
+ *     <li>Energy &amp; Chemical throughput math uses 64-bit {@code long} to avoid overflow on Tier 3.</li>
  * </ul>
  */
 public class ConduitBlockEntity extends BlockEntity {
     public static final int FILTER_SLOTS = 9;
     private static final int MAX_NETWORK_NODES = 512;
     private static final Direction[] DIRECTIONS = Direction.values();
+    private static final ConduitType[] CONDUIT_TYPES = ConduitType.values();
+    private static final AlloyTier[] ALLOY_TIERS = AlloyTier.values();
+    private static final ConduitSideMode[] SIDE_MODES = ConduitSideMode.values();
 
-    private final ConduitType conduitType;
-    private final AlloyTier tier;
-
-    private final boolean[] extractSides = new boolean[6];
-    private final boolean[] whitelistSides = new boolean[6]; // false = Blacklist (default), true = Whitelist
-    private final NonNullList<ItemStack>[] filters;
+    private final ConduitType primaryType;
+    private final AlloyTier primaryDefaultTier;
+    private final EnumMap<ConduitType, ChannelData> channels = new EnumMap<>(ConduitType.class);
 
     private int tickCounter = 0;
-    private int rrCursor = 0;
     private boolean isRouting = false;
+    @Nullable
+    private VoxelShape cachedBundleShape = null;
 
     public record Endpoint(BlockPos targetPos, Direction accessFace) {
     }
 
-    @SuppressWarnings("unchecked")
+    /**
+     * Independent per-type conduit state housed inside this block.
+     */
+    public static final class ChannelData {
+        public AlloyTier tier;
+        public final ConduitSideMode[] sideModes = new ConduitSideMode[6];
+        public final boolean[] extractSides = new boolean[6];
+        public final boolean[] whitelistSides = new boolean[6];
+        public final NonNullList<ItemStack>[] filters;
+        public int rrCursor = 0;
+
+        @SuppressWarnings("unchecked")
+        public ChannelData(AlloyTier tier) {
+            this.tier = tier;
+            Arrays.fill(this.sideModes, ConduitSideMode.NONE);
+            this.filters = new NonNullList[6];
+            for (int i = 0; i < 6; i++) {
+                this.filters[i] = NonNullList.withSize(FILTER_SLOTS, ItemStack.EMPTY);
+            }
+        }
+    }
+
     public ConduitBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.CONDUIT.get(), pos, state);
         if (state.getBlock() instanceof BaseConduitBlock block) {
-            this.conduitType = block.getConduitType();
-            this.tier = block.getTier();
+            this.primaryType = block.getConduitType();
+            this.primaryDefaultTier = block.getTier();
         } else {
-            this.conduitType = ConduitType.ENERGY;
-            this.tier = AlloyTier.FERRO_FLUX;
+            this.primaryType = ConduitType.ENERGY;
+            this.primaryDefaultTier = AlloyTier.FERRO_FLUX;
         }
-        this.filters = new NonNullList[6];
-        for (int i = 0; i < 6; i++) {
-            this.filters[i] = NonNullList.withSize(FILTER_SLOTS, ItemStack.EMPTY);
+        ChannelData primary = new ChannelData(this.primaryDefaultTier);
+        if (state.getBlock() instanceof BaseConduitBlock) {
+            for (Direction dir : DIRECTIONS) {
+                ConduitSideMode m = state.getValue(BaseConduitBlock.propertyFor(dir));
+                primary.sideModes[dir.get3DDataValue()] = m;
+                if (m == ConduitSideMode.EXTRACT) {
+                    primary.extractSides[dir.get3DDataValue()] = true;
+                }
+            }
         }
+        this.channels.put(this.primaryType, primary);
     }
 
+    // =========================================================================
+    // Multi-channel API
+    // =========================================================================
+
     public ConduitType getConduitType() {
-        return conduitType;
+        return primaryType;
     }
 
     public AlloyTier getTier() {
-        return tier;
+        return getTier(primaryType);
     }
 
+    public AlloyTier getTier(ConduitType type) {
+        ChannelData data = channels.get(type);
+        return data != null ? data.tier : primaryDefaultTier;
+    }
+
+    public Map<ConduitType, ChannelData> getChannels() {
+        return Collections.unmodifiableMap(channels);
+    }
+
+    public int getChannelCount() {
+        return channels.size();
+    }
+
+    public boolean isBundled() {
+        return channels.size() > 1;
+    }
+
+    public boolean hasChannel(ConduitType type) {
+        return channels.containsKey(type);
+    }
+
+    @Nullable
+    public ChannelData getChannel(ConduitType type) {
+        return channels.get(type);
+    }
+
+    private ChannelData requirePrimaryChannel() {
+        return channels.computeIfAbsent(primaryType, t -> new ChannelData(primaryDefaultTier));
+    }
+
+    /**
+     * Inserts a new conduit type into this block space (Ender IO bundle).
+     *
+     * @return {@code true} if inserted; {@code false} if this type is already present
+     */
+    public boolean addChannel(ConduitType type, AlloyTier tier) {
+        if (channels.containsKey(type)) {
+            return false;
+        }
+        channels.put(type, new ChannelData(tier));
+        invalidateBundleShape();
+        setChanged();
+        return true;
+    }
+
+    /**
+     * Upgrades an existing channel in-place if {@code newTier} is strictly higher than the current tier.
+     *
+     * @return the previous {@link AlloyTier} if upgraded, or {@code null} otherwise
+     */
+    @Nullable
+    public AlloyTier upgradeChannelTier(ConduitType type, AlloyTier newTier) {
+        ChannelData data = channels.get(type);
+        if (data == null || newTier.getLevel() <= data.tier.getLevel()) {
+            return null;
+        }
+        AlloyTier old = data.tier;
+        data.tier = newTier;
+        setChanged();
+        syncToClients();
+        return old;
+    }
+
+    /**
+     * Removes a channel from this bundle. Callers removing the last remaining channel should remove the block.
+     */
+    @Nullable
+    public AlloyTier removeChannel(ConduitType type) {
+        ChannelData removed = channels.remove(type);
+        if (removed == null) {
+            return null;
+        }
+        invalidateBundleShape();
+        setChanged();
+        return removed.tier;
+    }
+
+    /**
+     * Copies a full channel (including extract flags, whitelist flags, and 9-slot ghost filters)
+     * into this BlockEntity (used when replacing the host block after popping the primary conduit).
+     */
+    public void copyChannelFrom(ConduitType type, ChannelData source) {
+        ChannelData copy = new ChannelData(source.tier);
+        System.arraycopy(source.sideModes, 0, copy.sideModes, 0, 6);
+        System.arraycopy(source.extractSides, 0, copy.extractSides, 0, 6);
+        System.arraycopy(source.whitelistSides, 0, copy.whitelistSides, 0, 6);
+        for (int s = 0; s < 6; s++) {
+            for (int i = 0; i < FILTER_SLOTS; i++) {
+                copy.filters[s].set(i, source.filters[s].get(i).copy());
+            }
+        }
+        copy.rrCursor = source.rrCursor;
+        channels.put(type, copy);
+        invalidateBundleShape();
+        setChanged();
+    }
+
+    public ConduitSideMode getSideMode(ConduitType type, Direction dir) {
+        ChannelData data = channels.get(type);
+        if (data == null) {
+            return ConduitSideMode.NONE;
+        }
+        // For single primary conduit, keep authoritative consistency with BlockState if available
+        if (type == primaryType && channels.size() == 1 && getBlockState().getBlock() instanceof BaseConduitBlock) {
+            ConduitSideMode stateMode = getBlockState().getValue(BaseConduitBlock.propertyFor(dir));
+            if (stateMode != data.sideModes[dir.get3DDataValue()]) {
+                data.sideModes[dir.get3DDataValue()] = stateMode;
+            }
+        }
+        return data.sideModes[dir.get3DDataValue()];
+    }
+
+    public void setSideMode(ConduitType type, Direction dir, ConduitSideMode mode) {
+        ChannelData data = channels.get(type);
+        if (data == null) {
+            return;
+        }
+        int idx = dir.get3DDataValue();
+        if (data.sideModes[idx] != mode) {
+            data.sideModes[idx] = mode;
+            invalidateBundleShape();
+            setChanged();
+        }
+    }
+
+    @Nullable
+    public VoxelShape getCachedBundleShape() {
+        return cachedBundleShape;
+    }
+
+    public void setCachedBundleShape(VoxelShape shape) {
+        this.cachedBundleShape = shape;
+    }
+
+    public void invalidateBundleShape() {
+        this.cachedBundleShape = null;
+    }
+
+    public List<ItemStack> createDropStacks() {
+        List<ItemStack> drops = new ArrayList<>(channels.size());
+        for (Map.Entry<ConduitType, ChannelData> entry : channels.entrySet()) {
+            drops.add(new ItemStack(ModBlocks.getConduitBlock(entry.getKey(), entry.getValue().tier)));
+        }
+        return drops;
+    }
+
+    public void syncToClients() {
+        if (level != null && !level.isClientSide) {
+            BlockState state = getBlockState();
+            level.sendBlockUpdated(worldPosition, state, state, Block.UPDATE_ALL);
+        }
+    }
+
+    /**
+     * Recomputes connection arms for every channel in this block, syncs {@link BaseConduitBlock#BUNDLED}
+     * and the primary channel's 6 side properties onto the BlockState, and notifies clients.
+     */
+    public void refreshAllChannels() {
+        if (level == null || level.isClientSide) {
+            return;
+        }
+        BlockState state = getBlockState();
+        if (!(state.getBlock() instanceof BaseConduitBlock)) {
+            return;
+        }
+
+        boolean anyChannelChanged = false;
+        for (Map.Entry<ConduitType, ChannelData> entry : channels.entrySet()) {
+            ConduitType type = entry.getKey();
+            ChannelData data = entry.getValue();
+            for (Direction dir : DIRECTIONS) {
+                int idx = dir.get3DDataValue();
+                ConduitSideMode prev = data.extractSides[idx]
+                        ? ConduitSideMode.EXTRACT
+                        : data.sideModes[idx];
+                ConduitSideMode next = BaseConduitBlock.computeSideModeForType(level, worldPosition, dir, type, prev);
+                if (next != ConduitSideMode.EXTRACT && data.extractSides[idx]) {
+                    if (!BaseConduitBlock.hasAdjacentHandler(level, worldPosition.relative(dir), dir.getOpposite(), type)) {
+                        data.extractSides[idx] = false;
+                        anyChannelChanged = true;
+                    }
+                }
+                if (data.sideModes[idx] != next) {
+                    data.sideModes[idx] = next;
+                    anyChannelChanged = true;
+                }
+            }
+        }
+
+        BlockState updated = state.setValue(BaseConduitBlock.BUNDLED, isBundled());
+        ChannelData primary = channels.get(primaryType);
+        for (Direction dir : DIRECTIONS) {
+            ConduitSideMode m = primary != null ? primary.sideModes[dir.get3DDataValue()] : ConduitSideMode.NONE;
+            updated = updated.setValue(BaseConduitBlock.propertyFor(dir), m);
+        }
+
+        if (updated != state) {
+            invalidateBundleShape();
+            setChanged();
+            level.setBlock(worldPosition, updated, Block.UPDATE_ALL);
+            level.sendBlockUpdated(worldPosition, state, updated, Block.UPDATE_ALL);
+            level.invalidateCapabilities(worldPosition);
+        } else if (anyChannelChanged) {
+            invalidateBundleShape();
+            setChanged();
+            level.sendBlockUpdated(worldPosition, state, state, Block.UPDATE_ALL);
+            level.invalidateCapabilities(worldPosition);
+        }
+    }
+
+    // =========================================================================
+    // Single-channel backward-compatible helpers + channel-aware overloads
+    // =========================================================================
+
     public boolean isExtractSide(Direction dir) {
-        return extractSides[dir.get3DDataValue()];
+        return isExtractSide(primaryType, dir);
+    }
+
+    public boolean isExtractSide(ConduitType type, Direction dir) {
+        ChannelData data = channels.get(type);
+        return data != null && data.extractSides[dir.get3DDataValue()];
     }
 
     public void setExtractSide(Direction dir, boolean extract) {
+        setExtractSide(primaryType, dir, extract);
+    }
+
+    public void setExtractSide(ConduitType type, Direction dir, boolean extract) {
+        ChannelData data = channels.get(type);
+        if (data == null) {
+            return;
+        }
         int idx = dir.get3DDataValue();
-        if (extractSides[idx] != extract) {
-            extractSides[idx] = extract;
+        if (data.extractSides[idx] != extract) {
+            data.extractSides[idx] = extract;
             setChanged();
         }
     }
 
     public boolean isWhitelist(Direction dir) {
-        return whitelistSides[dir.get3DDataValue()];
+        return isWhitelist(primaryType, dir);
+    }
+
+    public boolean isWhitelist(ConduitType type, Direction dir) {
+        ChannelData data = channels.get(type);
+        return data != null && data.whitelistSides[dir.get3DDataValue()];
     }
 
     public void setWhitelist(Direction dir, boolean whitelist) {
+        setWhitelist(primaryType, dir, whitelist);
+    }
+
+    public void setWhitelist(ConduitType type, Direction dir, boolean whitelist) {
+        ChannelData data = channels.get(type);
+        if (data == null) {
+            return;
+        }
         int idx = dir.get3DDataValue();
-        if (whitelistSides[idx] != whitelist) {
-            whitelistSides[idx] = whitelist;
+        if (data.whitelistSides[idx] != whitelist) {
+            data.whitelistSides[idx] = whitelist;
             setChanged();
         }
     }
 
     public void toggleWhitelist(Direction dir) {
-        setWhitelist(dir, !isWhitelist(dir));
+        toggleWhitelist(primaryType, dir);
+    }
+
+    public void toggleWhitelist(ConduitType type, Direction dir) {
+        setWhitelist(type, dir, !isWhitelist(type, dir));
     }
 
     public ItemStack getFilterSlot(Direction dir, int slot) {
-        if (slot < 0 || slot >= FILTER_SLOTS) {
+        return getFilterSlot(primaryType, dir, slot);
+    }
+
+    public ItemStack getFilterSlot(ConduitType type, Direction dir, int slot) {
+        ChannelData data = channels.get(type);
+        if (data == null || slot < 0 || slot >= FILTER_SLOTS) {
             return ItemStack.EMPTY;
         }
-        return filters[dir.get3DDataValue()].get(slot);
+        return data.filters[dir.get3DDataValue()].get(slot);
     }
 
     public void setFilterSlot(Direction dir, int slot, ItemStack stack) {
-        if (slot < 0 || slot >= FILTER_SLOTS) {
+        setFilterSlot(primaryType, dir, slot, stack);
+    }
+
+    public void setFilterSlot(ConduitType type, Direction dir, int slot, ItemStack stack) {
+        ChannelData data = channels.get(type);
+        if (data == null || slot < 0 || slot >= FILTER_SLOTS) {
             return;
         }
         ItemStack ghost = stack.isEmpty() ? ItemStack.EMPTY : stack.copyWithCount(1);
-        filters[dir.get3DDataValue()].set(slot, ghost);
+        data.filters[dir.get3DDataValue()].set(slot, ghost);
         setChanged();
     }
 
     public void clearFilter(Direction dir) {
-        NonNullList<ItemStack> list = filters[dir.get3DDataValue()];
+        clearFilter(primaryType, dir);
+    }
+
+    public void clearFilter(ConduitType type, Direction dir) {
+        ChannelData data = channels.get(type);
+        if (data == null) {
+            return;
+        }
+        NonNullList<ItemStack> list = data.filters[dir.get3DDataValue()];
         for (int i = 0; i < FILTER_SLOTS; i++) {
             list.set(i, ItemStack.EMPTY);
         }
@@ -145,17 +454,19 @@ public class ConduitBlockEntity extends BlockEntity {
     }
 
     public NonNullList<ItemStack> getFilterList(Direction dir) {
-        return filters[dir.get3DDataValue()];
+        return requirePrimaryChannel().filters[dir.get3DDataValue()];
     }
 
-    /**
-     * Checks whether {@code candidate} passes the Blacklist/Whitelist filter for {@code side}.
-     */
     public boolean matchesItemFilter(Direction side, ItemStack candidate) {
-        if (candidate.isEmpty()) {
+        return matchesItemFilter(primaryType, side, candidate);
+    }
+
+    public boolean matchesItemFilter(ConduitType type, Direction side, ItemStack candidate) {
+        ChannelData data = channels.get(type);
+        if (data == null || candidate.isEmpty()) {
             return false;
         }
-        NonNullList<ItemStack> list = filters[side.get3DDataValue()];
+        NonNullList<ItemStack> list = data.filters[side.get3DDataValue()];
         boolean hasEntries = false;
         boolean matched = false;
         for (ItemStack f : list) {
@@ -167,22 +478,23 @@ public class ConduitBlockEntity extends BlockEntity {
                 }
             }
         }
-        boolean whitelist = isWhitelist(side);
+        boolean whitelist = data.whitelistSides[side.get3DDataValue()];
         if (!hasEntries) {
-            // Empty blacklist allows everything; empty whitelist blocks everything
             return !whitelist;
         }
         return whitelist ? matched : !matched;
     }
 
-    /**
-     * Checks whether {@code candidate} fluid passes the 9-slot filter (drop filled buckets/tanks into filter slots).
-     */
     public boolean matchesFluidFilter(Direction side, FluidStack candidate) {
-        if (candidate.isEmpty()) {
+        return matchesFluidFilter(primaryType, side, candidate);
+    }
+
+    public boolean matchesFluidFilter(ConduitType type, Direction side, FluidStack candidate) {
+        ChannelData data = channels.get(type);
+        if (data == null || candidate.isEmpty()) {
             return false;
         }
-        NonNullList<ItemStack> list = filters[side.get3DDataValue()];
+        NonNullList<ItemStack> list = data.filters[side.get3DDataValue()];
         boolean hasEntries = false;
         boolean matched = false;
         for (ItemStack f : list) {
@@ -207,7 +519,7 @@ public class ConduitBlockEntity extends BlockEntity {
                 break;
             }
         }
-        boolean whitelist = isWhitelist(side);
+        boolean whitelist = data.whitelistSides[side.get3DDataValue()];
         if (!hasEntries) {
             return !whitelist;
         }
@@ -215,10 +527,18 @@ public class ConduitBlockEntity extends BlockEntity {
     }
 
     public void openFilterMenu(Player player, Direction side) {
+        openFilterMenu(player, primaryType, side);
+    }
+
+    public void openFilterMenu(Player player, ConduitType type, Direction side) {
         if (!(player instanceof ServerPlayer serverPlayer)) {
             return;
         }
-        Component title = getBlockState().getBlock().getName();
+        ChannelData data = channels.get(type);
+        if (data == null) {
+            return;
+        }
+        Component title = ModBlocks.getConduitBlock(type, data.tier).getName();
         serverPlayer.openMenu(new MenuProvider() {
             @Override
             public Component getDisplayName() {
@@ -227,40 +547,43 @@ public class ConduitBlockEntity extends BlockEntity {
 
             @Override
             public AbstractContainerMenu createMenu(int containerId, Inventory playerInventory, Player p) {
-                return new ConduitFilterMenu(containerId, playerInventory, ConduitBlockEntity.this, side);
+                return new ConduitFilterMenu(containerId, playerInventory, ConduitBlockEntity.this, type, side);
             }
         }, buf -> {
             buf.writeBlockPos(worldPosition);
             buf.writeVarInt(side.get3DDataValue());
+            buf.writeVarInt(type.ordinal());
         });
     }
 
-    /**
-     * Exposes a direct-routing {@link IEnergyStorage} receiver proxy on {@link ConduitType#ENERGY} conduits
-     * so auto-pushing generators (Solar Panels, Coal Generators, Energy Cells) push straight into the network.
-     */
+    // =========================================================================
+    // Energy direct-routing receiver proxy (works for standalone & bundled!)
+    // =========================================================================
+
     @Nullable
     public IEnergyStorage getEnergyReceiverProxy(@Nullable Direction incomingSide) {
-        if (conduitType != ConduitType.ENERGY || incomingSide == null) {
+        ChannelData energyData = channels.get(ConduitType.ENERGY);
+        if (energyData == null || incomingSide == null) {
             return null;
         }
         return new IEnergyStorage() {
             @Override
             public int receiveEnergy(int toReceive, boolean simulate) {
-                if (toReceive <= 0 || level == null || level.isClientSide || isRouting) {
+                ChannelData live = channels.get(ConduitType.ENERGY);
+                if (live == null || toReceive <= 0 || level == null || level.isClientSide || isRouting) {
                     return 0;
                 }
-                long capped = Math.min(toReceive, tier.getEnergyConduitRate());
+                long capped = Math.min(toReceive, live.tier.getEnergyConduitRate());
                 BlockPos sourcePos = worldPosition.relative(incomingSide);
                 isRouting = true;
                 try {
-                    List<Endpoint> destinations = findInsertEndpoints(level, worldPosition, conduitType, sourcePos);
+                    List<Endpoint> destinations = findInsertEndpoints(level, worldPosition, ConduitType.ENERGY, sourcePos);
                     if (destinations.isEmpty()) {
                         return 0;
                     }
                     long remaining = capped;
                     int count = destinations.size();
-                    int start = Math.floorMod(rrCursor, count);
+                    int start = Math.floorMod(live.rrCursor, count);
                     for (int i = 0; i < count && remaining > 0L; i++) {
                         Endpoint ep = destinations.get((start + i) % count);
                         IEnergyStorage target = level.getCapability(Capabilities.EnergyStorage.BLOCK, ep.targetPos(), ep.accessFace());
@@ -272,7 +595,7 @@ public class ConduitBlockEntity extends BlockEntity {
                         remaining -= accepted;
                     }
                     if (!simulate && remaining < capped) {
-                        rrCursor = (rrCursor + 1) % count;
+                        live.rrCursor = (live.rrCursor + 1) % count;
                     }
                     return (int) (capped - remaining);
                 } finally {
@@ -292,7 +615,8 @@ public class ConduitBlockEntity extends BlockEntity {
 
             @Override
             public int getMaxEnergyStored() {
-                return (int) Math.min(Integer.MAX_VALUE, tier.getEnergyConduitRate());
+                ChannelData live = channels.get(ConduitType.ENERGY);
+                return live != null ? (int) Math.min(Integer.MAX_VALUE, live.tier.getEnergyConduitRate()) : 0;
             }
 
             @Override
@@ -302,49 +626,58 @@ public class ConduitBlockEntity extends BlockEntity {
 
             @Override
             public boolean canReceive() {
-                return true;
+                return channels.containsKey(ConduitType.ENERGY);
             }
         };
     }
 
+    // =========================================================================
+    // Server ticking (ticks every active channel independently)
+    // =========================================================================
+
     public static void serverTick(Level level, BlockPos pos, BlockState state, ConduitBlockEntity be) {
         be.tickCounter++;
 
-        boolean anyExtract = false;
-        for (int i = 0; i < 6; i++) {
-            if (be.extractSides[i]) {
-                anyExtract = true;
-                break;
-            }
-        }
-        if (!anyExtract) {
-            return;
-        }
+        for (Map.Entry<ConduitType, ChannelData> entry : be.channels.entrySet()) {
+            ConduitType type = entry.getKey();
+            ChannelData data = entry.getValue();
 
-        switch (be.conduitType) {
-            case ENERGY -> be.tickEnergy(level, pos, state);
-            case ITEM -> {
-                int interval = be.tier.getItemConduitInterval();
-                if (interval <= 1 || (be.tickCounter % interval) == 0) {
-                    be.tickItems(level, pos, state);
+            boolean anyExtract = false;
+            for (int i = 0; i < 6; i++) {
+                if (data.extractSides[i]) {
+                    anyExtract = true;
+                    break;
                 }
             }
-            case FLUID -> be.tickFluids(level, pos, state);
-            case CHEMICAL -> be.tickChemicals(level, pos, state);
+            if (!anyExtract) {
+                continue;
+            }
+
+            switch (type) {
+                case ENERGY -> be.tickEnergy(level, pos, data);
+                case ITEM -> {
+                    int interval = data.tier.getItemConduitInterval();
+                    if (interval <= 1 || (be.tickCounter % interval) == 0) {
+                        be.tickItems(level, pos, data);
+                    }
+                }
+                case FLUID -> be.tickFluids(level, pos, data);
+                case CHEMICAL -> be.tickChemicals(level, pos, data);
+            }
         }
     }
 
-    private void tickEnergy(Level level, BlockPos pos, BlockState state) {
+    private void tickEnergy(Level level, BlockPos pos, ChannelData data) {
         if (isRouting) {
             return;
         }
         isRouting = true;
         try {
             for (Direction side : DIRECTIONS) {
-                if (!extractSides[side.get3DDataValue()]) {
+                if (!data.extractSides[side.get3DDataValue()]) {
                     continue;
                 }
-                if (state.getValue(BaseConduitBlock.propertyFor(side)) != ConduitSideMode.EXTRACT) {
+                if (getSideMode(ConduitType.ENERGY, side) != ConduitSideMode.EXTRACT) {
                     continue;
                 }
                 BlockPos srcPos = pos.relative(side);
@@ -360,9 +693,9 @@ public class ConduitBlockEntity extends BlockEntity {
                     continue;
                 }
 
-                long budget = tier.getEnergyConduitRate();
+                long budget = data.tier.getEnergyConduitRate();
                 int count = destinations.size();
-                int start = Math.floorMod(rrCursor, count);
+                int start = Math.floorMod(data.rrCursor, count);
                 boolean movedAny = false;
 
                 for (int i = 0; i < count && budget > 0L; i++) {
@@ -378,7 +711,7 @@ public class ConduitBlockEntity extends BlockEntity {
                     }
                 }
                 if (movedAny) {
-                    rrCursor = (rrCursor + 1) % count;
+                    data.rrCursor = (data.rrCursor + 1) % count;
                 }
             }
         } finally {
@@ -390,7 +723,6 @@ public class ConduitBlockEntity extends BlockEntity {
         if (maxAmount <= 0L) {
             return 0L;
         }
-        // Fast overflow-safe 64-bit path when moving directly between LongEnergyStorage cells
         if (source instanceof LongEnergyStorage.SidedView sv && target instanceof LongEnergyStorage.SidedView tv) {
             long available = sv.getDelegate().extractEnergyLong(maxAmount, true);
             if (available <= 0L) {
@@ -416,12 +748,12 @@ public class ConduitBlockEntity extends BlockEntity {
         return target.receiveEnergy(pulled, false);
     }
 
-    private void tickItems(Level level, BlockPos pos, BlockState state) {
+    private void tickItems(Level level, BlockPos pos, ChannelData data) {
         for (Direction side : DIRECTIONS) {
-            if (!extractSides[side.get3DDataValue()]) {
+            if (!data.extractSides[side.get3DDataValue()]) {
                 continue;
             }
-            if (state.getValue(BaseConduitBlock.propertyFor(side)) != ConduitSideMode.EXTRACT) {
+            if (getSideMode(ConduitType.ITEM, side) != ConduitSideMode.EXTRACT) {
                 continue;
             }
             BlockPos srcPos = pos.relative(side);
@@ -437,15 +769,15 @@ public class ConduitBlockEntity extends BlockEntity {
                 continue;
             }
 
-            int budget = tier.getItemConduitBatch(); // 64 (T1/T2) or 1024 (T3: 16 stacks/tick!)
+            int budget = data.tier.getItemConduitBatch();
             int dstCount = destinations.size();
-            int startDst = Math.floorMod(rrCursor, dstCount);
+            int startDst = Math.floorMod(data.rrCursor, dstCount);
             boolean movedAny = false;
 
             int srcSlots = source.getSlots();
             for (int slot = 0; slot < srcSlots && budget > 0; slot++) {
                 ItemStack inSlot = source.getStackInSlot(slot);
-                if (inSlot.isEmpty() || !matchesItemFilter(side, inSlot)) {
+                if (inSlot.isEmpty() || !matchesItemFilter(ConduitType.ITEM, side, inSlot)) {
                     continue;
                 }
                 int want = Math.min(budget, inSlot.getCount());
@@ -475,7 +807,6 @@ public class ConduitBlockEntity extends BlockEntity {
                         if (!leftover.isEmpty()) {
                             source.insertItem(slot, leftover, false);
                         }
-                        // Refresh simulated stack if more remains in the same slot (e.g. deep storage drawers > 64)
                         if (budget > 0) {
                             ItemStack nextInSlot = source.getStackInSlot(slot);
                             if (nextInSlot.isEmpty()) {
@@ -490,17 +821,17 @@ public class ConduitBlockEntity extends BlockEntity {
                 }
             }
             if (movedAny) {
-                rrCursor = (rrCursor + 1) % dstCount;
+                data.rrCursor = (data.rrCursor + 1) % dstCount;
             }
         }
     }
 
-    private void tickFluids(Level level, BlockPos pos, BlockState state) {
+    private void tickFluids(Level level, BlockPos pos, ChannelData data) {
         for (Direction side : DIRECTIONS) {
-            if (!extractSides[side.get3DDataValue()]) {
+            if (!data.extractSides[side.get3DDataValue()]) {
                 continue;
             }
-            if (state.getValue(BaseConduitBlock.propertyFor(side)) != ConduitSideMode.EXTRACT) {
+            if (getSideMode(ConduitType.FLUID, side) != ConduitSideMode.EXTRACT) {
                 continue;
             }
             BlockPos srcPos = pos.relative(side);
@@ -516,15 +847,15 @@ public class ConduitBlockEntity extends BlockEntity {
                 continue;
             }
 
-            long budget = tier.getFluidConduitRate(); // 16,000 | 256,000 | Integer.MAX_VALUE
+            long budget = data.tier.getFluidConduitRate();
             int dstCount = destinations.size();
-            int startDst = Math.floorMod(rrCursor, dstCount);
+            int startDst = Math.floorMod(data.rrCursor, dstCount);
             boolean movedAny = false;
 
             int tanks = source.getTanks();
             for (int t = 0; t < tanks && budget > 0L; t++) {
                 FluidStack inTank = source.getFluidInTank(t);
-                if (inTank.isEmpty() || !matchesFluidFilter(side, inTank)) {
+                if (inTank.isEmpty() || !matchesFluidFilter(ConduitType.FLUID, side, inTank)) {
                     continue;
                 }
                 int want = (int) Math.min(Integer.MAX_VALUE, Math.min(budget, inTank.getAmount()));
@@ -574,20 +905,20 @@ public class ConduitBlockEntity extends BlockEntity {
                 }
             }
             if (movedAny) {
-                rrCursor = (rrCursor + 1) % dstCount;
+                data.rrCursor = (data.rrCursor + 1) % dstCount;
             }
         }
     }
 
-    private void tickChemicals(Level level, BlockPos pos, BlockState state) {
+    private void tickChemicals(Level level, BlockPos pos, ChannelData data) {
         if (!MekanismChemicalBridge.isAvailable()) {
             return;
         }
         for (Direction side : DIRECTIONS) {
-            if (!extractSides[side.get3DDataValue()]) {
+            if (!data.extractSides[side.get3DDataValue()]) {
                 continue;
             }
-            if (state.getValue(BaseConduitBlock.propertyFor(side)) != ConduitSideMode.EXTRACT) {
+            if (getSideMode(ConduitType.CHEMICAL, side) != ConduitSideMode.EXTRACT) {
                 continue;
             }
             BlockPos srcPos = pos.relative(side);
@@ -599,9 +930,9 @@ public class ConduitBlockEntity extends BlockEntity {
                 continue;
             }
 
-            long budget = tier.getChemicalConduitRate(); // 16,000 | 256,000 | Integer.MAX_VALUE
+            long budget = data.tier.getChemicalConduitRate();
             int dstCount = destinations.size();
-            int startDst = Math.floorMod(rrCursor, dstCount);
+            int startDst = Math.floorMod(data.rrCursor, dstCount);
             boolean movedAny = false;
 
             for (int d = 0; d < dstCount && budget > 0L; d++) {
@@ -614,13 +945,13 @@ public class ConduitBlockEntity extends BlockEntity {
                 }
             }
             if (movedAny) {
-                rrCursor = (rrCursor + 1) % dstCount;
+                data.rrCursor = (data.rrCursor + 1) % dstCount;
             }
         }
     }
 
     /**
-     * Breadth-first scan through contiguous conduits of matching {@link ConduitType}
+     * Breadth-first scan through contiguous standalone &amp; bundled conduits containing {@code type},
      * returning all {@link ConduitSideMode#INSERT} endpoints (excluding {@code excludedTarget}).
      */
     public static List<Endpoint> findInsertEndpoints(
@@ -641,12 +972,12 @@ public class ConduitBlockEntity extends BlockEntity {
             if (!level.isLoaded(current)) {
                 continue;
             }
-            BlockState state = level.getBlockState(current);
-            if (!(state.getBlock() instanceof BaseConduitBlock cb) || cb.getConduitType() != type) {
+            BlockEntity rawBe = level.getBlockEntity(current);
+            if (!(rawBe instanceof ConduitBlockEntity cbe) || !cbe.hasChannel(type)) {
                 continue;
             }
             for (Direction dir : DIRECTIONS) {
-                ConduitSideMode mode = state.getValue(BaseConduitBlock.propertyFor(dir));
+                ConduitSideMode mode = cbe.getSideMode(type, dir);
                 BlockPos next = current.relative(dir);
                 if (mode == ConduitSideMode.CONNECT) {
                     if (visited.size() < MAX_NETWORK_NODES && visited.add(next)) {
@@ -662,53 +993,122 @@ public class ConduitBlockEntity extends BlockEntity {
         return endpoints;
     }
 
-    @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.saveAdditional(tag, registries);
-        int extractMask = 0;
-        int whitelistMask = 0;
-        for (int i = 0; i < 6; i++) {
-            if (extractSides[i]) extractMask |= (1 << i);
-            if (whitelistSides[i]) whitelistMask |= (1 << i);
-        }
-        tag.putInt("ExtractMask", extractMask);
-        tag.putInt("WhitelistMask", whitelistMask);
+    // =========================================================================
+    // NBT persistence (with seamless legacy single-conduit save loading) + Sync
+    // =========================================================================
 
-        ListTag sideFilters = new ListTag();
-        for (int side = 0; side < 6; side++) {
-            CompoundTag sideTag = new CompoundTag();
-            sideTag.putByte("Side", (byte) side);
-            ListTag slots = new ListTag();
-            for (int s = 0; s < FILTER_SLOTS; s++) {
-                ItemStack st = filters[side].get(s);
-                if (!st.isEmpty()) {
-                    CompoundTag stTag = new CompoundTag();
-                    stTag.putByte("Slot", (byte) s);
-                    stTag.put("Item", st.save(registries));
-                    slots.add(stTag);
+    private void writeChannelsTag(CompoundTag tag, HolderLookup.Provider registries, boolean includeFilters) {
+        ListTag list = new ListTag();
+        for (Map.Entry<ConduitType, ChannelData> entry : channels.entrySet()) {
+            ConduitType type = entry.getKey();
+            ChannelData data = entry.getValue();
+            CompoundTag chTag = new CompoundTag();
+            chTag.putByte("Type", (byte) type.ordinal());
+            chTag.putByte("Tier", (byte) data.tier.ordinal());
+
+            int packedModes = 0;
+            int extractMask = 0;
+            int whitelistMask = 0;
+            for (int i = 0; i < 6; i++) {
+                packedModes |= ((data.sideModes[i].ordinal() & 0x3) << (i * 2));
+                if (data.extractSides[i]) extractMask |= (1 << i);
+                if (data.whitelistSides[i]) whitelistMask |= (1 << i);
+            }
+            chTag.putInt("Modes", packedModes);
+            chTag.putInt("ExtractMask", extractMask);
+            chTag.putInt("WhitelistMask", whitelistMask);
+
+            if (includeFilters) {
+                ListTag sideFilters = new ListTag();
+                for (int side = 0; side < 6; side++) {
+                    CompoundTag sideTag = new CompoundTag();
+                    sideTag.putByte("Side", (byte) side);
+                    ListTag slots = new ListTag();
+                    for (int s = 0; s < FILTER_SLOTS; s++) {
+                        ItemStack st = data.filters[side].get(s);
+                        if (!st.isEmpty()) {
+                            CompoundTag stTag = new CompoundTag();
+                            stTag.putByte("Slot", (byte) s);
+                            stTag.put("Item", st.save(registries));
+                            slots.add(stTag);
+                        }
+                    }
+                    if (!slots.isEmpty()) {
+                        sideTag.put("Slots", slots);
+                        sideFilters.add(sideTag);
+                    }
+                }
+                if (!sideFilters.isEmpty()) {
+                    chTag.put("Filters", sideFilters);
                 }
             }
-            if (!slots.isEmpty()) {
-                sideTag.put("Slots", slots);
-                sideFilters.add(sideTag);
-            }
+            list.add(chTag);
         }
-        tag.put("Filters", sideFilters);
+        tag.put("Channels", list);
     }
 
-    @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        super.loadAdditional(tag, registries);
-        int extractMask = tag.getInt("ExtractMask");
-        int whitelistMask = tag.getInt("WhitelistMask");
-        for (int i = 0; i < 6; i++) {
-            extractSides[i] = (extractMask & (1 << i)) != 0;
-            whitelistSides[i] = (whitelistMask & (1 << i)) != 0;
-            for (int s = 0; s < FILTER_SLOTS; s++) {
-                filters[i].set(s, ItemStack.EMPTY);
+    private void readChannelsTag(CompoundTag tag, HolderLookup.Provider registries, boolean readFilters) {
+        if (tag.contains("Channels", Tag.TAG_LIST)) {
+            ListTag list = tag.getList("Channels", Tag.TAG_COMPOUND);
+            EnumMap<ConduitType, ChannelData> rebuilt = new EnumMap<>(ConduitType.class);
+            for (int i = 0; i < list.size(); i++) {
+                CompoundTag chTag = list.getCompound(i);
+                int typeOrd = chTag.getByte("Type");
+                int tierOrd = chTag.getByte("Tier");
+                if (typeOrd < 0 || typeOrd >= CONDUIT_TYPES.length) {
+                    continue;
+                }
+                ConduitType type = CONDUIT_TYPES[typeOrd];
+                AlloyTier tier = (tierOrd >= 0 && tierOrd < ALLOY_TIERS.length) ? ALLOY_TIERS[tierOrd] : primaryDefaultTier;
+                ChannelData existing = channels.get(type);
+                ChannelData data = (!readFilters && existing != null) ? existing : new ChannelData(tier);
+                data.tier = tier;
+
+                int packedModes = chTag.getInt("Modes");
+                int extractMask = chTag.getInt("ExtractMask");
+                int whitelistMask = chTag.getInt("WhitelistMask");
+                for (int s = 0; s < 6; s++) {
+                    int modeOrd = (packedModes >> (s * 2)) & 0x3;
+                    data.sideModes[s] = modeOrd < SIDE_MODES.length ? SIDE_MODES[modeOrd] : ConduitSideMode.NONE;
+                    data.extractSides[s] = (extractMask & (1 << s)) != 0;
+                    data.whitelistSides[s] = (whitelistMask & (1 << s)) != 0;
+                }
+
+                if (readFilters) {
+                    readFiltersInto(chTag, data, registries);
+                }
+                rebuilt.put(type, data);
+            }
+            channels.clear();
+            channels.putAll(rebuilt);
+            if (channels.isEmpty()) {
+                channels.put(primaryType, new ChannelData(primaryDefaultTier));
+            }
+        } else {
+            // Legacy v1.0.0–v1.1.0 single-conduit save migration
+            ChannelData primary = new ChannelData(primaryDefaultTier);
+            int extractMask = tag.getInt("ExtractMask");
+            int whitelistMask = tag.getInt("WhitelistMask");
+            for (int i = 0; i < 6; i++) {
+                primary.extractSides[i] = (extractMask & (1 << i)) != 0;
+                primary.whitelistSides[i] = (whitelistMask & (1 << i)) != 0;
+                if (getBlockState().getBlock() instanceof BaseConduitBlock) {
+                    primary.sideModes[i] = getBlockState().getValue(BaseConduitBlock.propertyFor(Direction.from3DDataValue(i)));
+                }
+            }
+            readFiltersInto(tag, primary, registries);
+            channels.clear();
+            channels.put(primaryType, primary);
+        }
+        invalidateBundleShape();
+    }
+
+    private static void readFiltersInto(CompoundTag tag, ChannelData data, HolderLookup.Provider registries) {
+        for (int s = 0; s < 6; s++) {
+            for (int i = 0; i < FILTER_SLOTS; i++) {
+                data.filters[s].set(i, ItemStack.EMPTY);
             }
         }
-
         ListTag sideFilters = tag.getList("Filters", Tag.TAG_COMPOUND);
         for (int i = 0; i < sideFilters.size(); i++) {
             CompoundTag sideTag = sideFilters.getCompound(i);
@@ -722,9 +1122,47 @@ public class ConduitBlockEntity extends BlockEntity {
                 int slot = stTag.getByte("Slot");
                 if (slot >= 0 && slot < FILTER_SLOTS && stTag.contains("Item")) {
                     ItemStack parsed = ItemStack.parseOptional(registries, stTag.getCompound("Item"));
-                    filters[side].set(slot, parsed.isEmpty() ? ItemStack.EMPTY : parsed.copyWithCount(1));
+                    data.filters[side].set(slot, parsed.isEmpty() ? ItemStack.EMPTY : parsed.copyWithCount(1));
                 }
             }
+        }
+    }
+
+    @Override
+    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.saveAdditional(tag, registries);
+        writeChannelsTag(tag, registries, true);
+    }
+
+    @Override
+    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+        super.loadAdditional(tag, registries);
+        readChannelsTag(tag, registries, true);
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        CompoundTag tag = super.getUpdateTag(registries);
+        writeChannelsTag(tag, registries, false);
+        return tag;
+    }
+
+    @Override
+    public void handleUpdateTag(CompoundTag tag, HolderLookup.Provider lookupProvider) {
+        readChannelsTag(tag, lookupProvider, false);
+    }
+
+    @Nullable
+    @Override
+    public Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    @Override
+    public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket pkt, HolderLookup.Provider lookupProvider) {
+        CompoundTag tag = pkt.getTag();
+        if (tag != null) {
+            readChannelsTag(tag, lookupProvider, false);
         }
     }
 }

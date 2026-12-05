@@ -24,6 +24,7 @@ import com.nightmare.simplyadditions.registry.ModRecipes;
 import com.nightmare.simplyadditions.util.AlloyTier;
 import com.nightmare.simplyadditions.util.AssemblerTier;
 import com.nightmare.simplyadditions.util.ConduitSideMode;
+import com.nightmare.simplyadditions.util.ConduitType;
 import com.nightmare.simplyadditions.util.MachineTier;
 import com.nightmare.simplyadditions.util.RedstoneMode;
 import com.nightmare.simplyadditions.util.SideIoMode;
@@ -913,6 +914,93 @@ public final class SimplyAdditionsGameTests {
                         "Fully grown cluster face " + dir + " must remain intact"
                 );
             }
+            helper.succeed();
+        });
+    }
+
+    /**
+     * Test 16: Ender IO-style multi-conduit bundle transfers FE and filtered Items simultaneously
+     * through the exact same block space, supports up to 4 types, and drops every bundled conduit.
+     */
+    @GameTest(template = TEMPLATE, timeoutTicks = 40)
+    public static void multiConduitBundleTransfer(GameTestHelper helper) {
+        BlockPos srcCellPos = new BlockPos(1, 1, 2);
+        BlockPos dstCellPos = new BlockPos(4, 1, 2);
+        BlockPos srcChestPos = new BlockPos(2, 1, 1);
+        BlockPos dstChestPos = new BlockPos(3, 1, 3);
+        BlockPos bundleA = new BlockPos(2, 1, 2);
+        BlockPos bundleB = new BlockPos(3, 1, 2);
+
+        helper.setBlock(srcCellPos, ModBlocks.FERRO_FLUX_ENERGY_CELL.get());
+        helper.setBlock(dstCellPos, ModBlocks.FERRO_FLUX_ENERGY_CELL.get());
+        helper.setBlock(srcChestPos, Blocks.CHEST);
+        helper.setBlock(dstChestPos, Blocks.CHEST);
+
+        // Place Item conduit as primary block at bundleA, Energy conduit as primary at bundleB, then merge all 4 types!
+        helper.setBlock(bundleA, ModBlocks.VOID_GOLD_ITEM_CONDUIT.get());
+        helper.setBlock(bundleB, ModBlocks.SIMPLYRIUM_ENERGY_CONDUIT.get());
+
+        ServerLevel level = helper.getLevel();
+        BlockPos absA = helper.absolutePos(bundleA);
+        BlockPos absB = helper.absolutePos(bundleB);
+
+        EnergyCellBlockEntity srcCell = helper.getBlockEntity(srcCellPos);
+        EnergyCellBlockEntity dstCell = helper.getBlockEntity(dstCellPos);
+        srcCell.setSideMode(Direction.EAST, SideIoMode.OUTPUT);
+        dstCell.setSideMode(Direction.WEST, SideIoMode.INPUT);
+        srcCell.getEnergyStorage().setEnergyLong(500_000L);
+        dstCell.getEnergyStorage().setEnergyLong(0L);
+
+        ChestBlockEntity srcChest = helper.getBlockEntity(srcChestPos);
+        ChestBlockEntity dstChest = helper.getBlockEntity(dstChestPos);
+        srcChest.setItem(0, new ItemStack(Items.DIAMOND, 12));
+        srcChest.setItem(1, new ItemStack(Items.COBBLESTONE, 16));
+
+        ConduitBlockEntity beA = helper.getBlockEntity(bundleA);
+        ConduitBlockEntity beB = helper.getBlockEntity(bundleB);
+
+        helper.assertTrue(beA.addChannel(ConduitType.ENERGY, AlloyTier.VOID_GOLD), "Add ENERGY to bundleA");
+        helper.assertTrue(beA.addChannel(ConduitType.FLUID, AlloyTier.FERRO_FLUX), "Add FLUID to bundleA");
+        helper.assertTrue(beA.addChannel(ConduitType.CHEMICAL, AlloyTier.SIMPLYRIUM), "Add CHEMICAL to bundleA");
+        helper.assertTrue(!beA.addChannel(ConduitType.ENERGY, AlloyTier.FERRO_FLUX), "Duplicate channel must be rejected");
+        helper.assertTrue(beA.getChannelCount() == 4, "Expected 4 channels in bundleA");
+        helper.assertTrue(beA.createDropStacks().size() == 4, "Breaking 4-in-1 bundle must drop 4 conduit items");
+
+        helper.assertTrue(beB.addChannel(ConduitType.ITEM, AlloyTier.VOID_GOLD), "Add ITEM to bundleB");
+
+        beA.refreshAllChannels();
+        beB.refreshAllChannels();
+
+        helper.assertTrue(level.getBlockState(absA).getValue(BaseConduitBlock.BUNDLED), "bundleA must set BUNDLED=true");
+        helper.assertTrue(level.getBlockState(absB).getValue(BaseConduitBlock.BUNDLED), "bundleB must set BUNDLED=true");
+
+        // Configure independent EXTRACT sides & whitelist filter (diamonds only) on bundleA
+        beA.setExtractSide(ConduitType.ENERGY, Direction.WEST, true);
+        beA.setExtractSide(ConduitType.ITEM, Direction.NORTH, true);
+        beA.setWhitelist(ConduitType.ITEM, Direction.NORTH, true);
+        beA.setFilterSlot(ConduitType.ITEM, Direction.NORTH, 0, new ItemStack(Items.DIAMOND));
+        beA.refreshAllChannels();
+
+        helper.runAfterDelay(10, () -> {
+            long dstEnergy = dstCell.getEnergyStorage().getEnergyStoredLong();
+            helper.assertTrue(dstEnergy > 0L,
+                    "Expected bundled ENERGY channel to transfer FE into dstCell, got " + dstEnergy);
+            int movedDiamonds = 0;
+            int movedCobble = 0;
+            for (int s = 0; s < dstChest.getContainerSize(); s++) {
+                ItemStack st = dstChest.getItem(s);
+                if (st.is(Items.DIAMOND)) movedDiamonds += st.getCount();
+                if (st.is(Items.COBBLESTONE)) movedCobble += st.getCount();
+            }
+            helper.assertTrue(movedDiamonds == 12,
+                    "Expected bundled ITEM channel to transfer 12 whitelisted diamonds, got " + movedDiamonds);
+            helper.assertTrue(movedCobble == 0,
+                    "Expected bundled ITEM whitelist to block cobblestone, moved " + movedCobble);
+
+            // Removing one channel drops count to 3 while remaining bundled
+            AlloyTier popped = beA.removeChannel(ConduitType.CHEMICAL);
+            helper.assertTrue(popped == AlloyTier.SIMPLYRIUM && beA.getChannelCount() == 3,
+                    "Expected CHEMICAL channel pop to leave 3 channels");
             helper.succeed();
         });
     }

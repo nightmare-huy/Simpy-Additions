@@ -116,8 +116,18 @@
   "gui.simplyadditions.filter.whitelist": "Белый список",
   "gui.simplyadditions.filter.clear": "Сброс",
 
+  "conduit_type.simplyadditions.energy": "Энергия",
+  "conduit_type.simplyadditions.item": "Предметы",
+  "conduit_type.simplyadditions.fluid": "Жидкость",
+  "conduit_type.simplyadditions.chemical": "Химия",
+
   "message.simplyadditions.conduit.mode_extract": "Кондуит (%s): ИЗВЛЕЧЕНИЕ (ПКМ — фильтр)",
   "message.simplyadditions.conduit.mode_insert": "Кондуит (%s): ВВОД",
+  "message.simplyadditions.conduit.bundle_mode_extract": "%s (%s): ИЗВЛЕЧЕНИЕ (ПКМ — фильтр)",
+  "message.simplyadditions.conduit.bundle_mode_insert": "%s (%s): ВВОД",
+  "message.simplyadditions.conduit.bundle_added": "Добавлено в связку: %s (%s/4)",
+  "message.simplyadditions.conduit.bundle_removed": "Извлечено из связки: %s",
+  "message.simplyadditions.conduit.bundle_upgraded": "Кондуит улучшен до %s",
   "message.simplyadditions.conduit.no_endpoint": "С этой стороны нет подходящего блока",
 
   "tooltip.simplyadditions.tier": "Тир %s",
@@ -144,6 +154,7 @@
   "tooltip.simplyadditions.conduit.rate": "Поток: %s",
   "tooltip.simplyadditions.conduit.item_rate": "Скорость: %s шт. / %s тик(ов)",
   "tooltip.simplyadditions.conduit.mekanism": "Поддержка химикатов Mekanism (soft dep)",
+  "tooltip.simplyadditions.conduit.bundle_hint": "ПКМ по другой трубе: до 4 труб в 1 блоке (Shift+Ключ — вынуть)",
   "tooltip.simplyadditions.conduit.hint": "Shift+ПКМ / Ключ: извлечение | ПКМ: фильтр",
 
   "tooltip.simplyadditions.accelerator.area": "Макс. зона: R%s (%s×%s×%s, Y: %s..+%s)",

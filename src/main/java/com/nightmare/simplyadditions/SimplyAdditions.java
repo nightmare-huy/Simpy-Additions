@@ -93,11 +93,11 @@ public class SimplyAdditions {
                 (be, side) -> be.getEnergyCapability(side)
         );
 
-        // Energy Conduits: direct-routing receiver proxy so auto-pushing generators feed straight into networks
+        // Energy Conduits (standalone or inside multi-conduit bundles): direct-routing receiver proxy
         event.registerBlockEntity(
                 Capabilities.EnergyStorage.BLOCK,
                 ModBlockEntities.CONDUIT.get(),
-                (be, side) -> be.getConduitType() == ConduitType.ENERGY ? be.getEnergyReceiverProxy(side) : null
+                (be, side) -> be.hasChannel(ConduitType.ENERGY) ? be.getEnergyReceiverProxy(side) : null
         );
 
         // Simply Assemblers (3 Tiers): accepts FE from any side; automation inserts into 0..8 and extracts from 9

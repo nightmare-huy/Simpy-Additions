@@ -51,9 +51,9 @@ public record ConduitFilterPayload(BlockPos pos, int sideIndex, int action) impl
             if (level.getBlockEntity(payload.pos()) instanceof ConduitBlockEntity be) {
                 Direction side = Direction.from3DDataValue(Math.floorMod(payload.sideIndex(), 6));
                 if (payload.action() == ACTION_TOGGLE_MODE) {
-                    be.toggleWhitelist(side);
+                    be.toggleWhitelist(menu.getConduitType(), side);
                 } else if (payload.action() == ACTION_CLEAR) {
-                    be.clearFilter(side);
+                    be.clearFilter(menu.getConduitType(), side);
                     menu.syncFilterFromBlockEntity();
                 }
             }
