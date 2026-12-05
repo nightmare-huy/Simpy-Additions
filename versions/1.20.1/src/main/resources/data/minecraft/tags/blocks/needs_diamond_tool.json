@@ -1,0 +1,17 @@
+{
+  "replace": false,
+  "values": [
+    "simplyadditions:ultimate_growth_accelerator",
+    "simplyadditions:ultimate_coal_generator",
+    "simplyadditions:ultimate_solar_panel",
+    "simplyadditions:supreme_growth_accelerator",
+    "simplyadditions:supreme_coal_generator",
+    "simplyadditions:supreme_solar_panel",
+    "simplyadditions:simplyrium_energy_cell",
+    "simplyadditions:simplyrium_energy_conduit",
+    "simplyadditions:simplyrium_item_conduit",
+    "simplyadditions:simplyrium_fluid_conduit",
+    "simplyadditions:simplyrium_chemical_conduit",
+    "simplyadditions:ultimate_assembler"
+  ]
+}

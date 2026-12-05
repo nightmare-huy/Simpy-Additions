@@ -1,0 +1,6 @@
+{
+  "parent": "simplyadditions:block/conduit_core_base",
+  "textures": {
+    "pipe": "simplyadditions:block/conduit_void_gold_item"
+  }
+}

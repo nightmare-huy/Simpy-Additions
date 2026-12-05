@@ -1,0 +1,143 @@
+name: Build & Forge 1.20.1 Sandbox Test
+
+on:
+  push:
+    branches:
+      - '**'
+    paths:
+      - 'versions/1.20.1/**'
+      - '.github/workflows/build-1.20.1.yml'
+  pull_request:
+    paths:
+      - 'versions/1.20.1/**'
+      - '.github/workflows/build-1.20.1.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test-1-20-1:
+    name: Build SRG JAR & Run GameTest Server (MC 1.20.1 Forge)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    defaults:
+      run:
+        working-directory: versions/1.20.1
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17 (Temurin)
+        uses: actions/setup-java@v5
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-home-cache-cleanup: true
+
+      - name: Make gradlew executable
+        run: chmod +x ./gradlew
+
+      - name: Build reobfuscated SRG mod JAR (Gradle)
+        shell: bash
+        run: |
+          set -o pipefail
+          ./gradlew build --no-daemon -Dorg.gradle.jvmargs="-Xmx3G" --stacktrace 2>&1 | tee /tmp/gradle-build-1.20.1.log
+
+      - name: Verify built SRG JAR contents
+        run: |
+          JAR=$(ls -1 build/libs/simply-additions-1.20.1-forge-*.jar | grep -vE '(-sources|-javadoc|-dev)\.jar$' | head -n 1)
+          echo "Found SRG JAR: $JAR"
+          test -f "$JAR"
+          jar tf "$JAR" | grep -q "META-INF/mods.toml"
+          jar tf "$JAR" | grep -q "pack.mcmeta"
+          jar tf "$JAR" | grep -q "simplyadditions.png"
+          jar tf "$JAR" | grep -q "com/nightmare/simplyadditions/SimplyAdditions.class"
+          jar tf "$JAR" | grep -q "assets/simplyadditions/lang/en_us.json"
+          jar tf "$JAR" | grep -q "assets/simplyadditions/lang/ru_ru.json"
+          jar tf "$JAR" | grep -q "com/nightmare/simplyadditions/compat/jei/SimplyJeiPlugin.class"
+          jar tf "$JAR" | grep -q "data/simplyadditions/recipes/basic_assembler.json"
+          jar tf "$JAR" | grep -q "data/simplyadditions/recipes/assembler/supreme_growth_accelerator.json"
+          ! jar tf "$JAR" | grep -qx "data/simplyadditions/recipes/supreme_growth_accelerator.json"
+          jar tf "$JAR" | grep -q "data/simplyadditions/loot_tables/blocks/supreme_growth_accelerator.json"
+          jar tf "$JAR" | grep -q "data/simplyadditions/loot_tables/blocks/ultimate_assembler.json"
+          jar tf "$JAR" | grep -q "data/simplyadditions/loot_tables/blocks/ferro_flux_energy_cell.json"
+          jar tf "$JAR" | grep -q "data/minecraft/tags/blocks/mineable/pickaxe.json"
+          ls -lh "$JAR"
+          # Quick sanity check that bytecode is SRG-reobfuscated (m_ methods present)
+          if javap -p -cp "$JAR" com.nightmare.simplyadditions.block.CoalGeneratorBlock | grep -qE "m_[0-9]+_"; then
+            echo "Verified SRG method names in reobfuscated JAR."
+          else
+            echo "::warning title=SRG Check::Did not detect m_ SRG methods in CoalGeneratorBlock — inspect build/libs vs build/devlibs"
+          fi
+
+      - name: Run Forge 1.20.1 headless GameTest sandbox
+        shell: bash
+        run: |
+          set -o pipefail
+          ./gradlew runGameTestServer --no-daemon -Dorg.gradle.jvmargs="-Xmx3G" --stacktrace 2>&1 | tee /tmp/gradle-gametest-1.20.1.log
+
+      - name: Assert all 16 GameTests executed and passed
+        run: |
+          LOG="run/logs/latest.log"
+          test -f "$LOG"
+
+          grep -q "Simply Additions initialized\." "$LOG"
+          grep -qE "All 16 required tests passed" "$LOG"
+
+          SUMMARY=$(grep -E 'Simply Additions initialized|Running test batch|All [0-9]+ required tests passed' "$LOG" | tr '\n' ' | ')
+          echo "::notice title=Forge 1.20.1 GameTest Summary::$SUMMARY"
+
+          {
+            echo "## Forge 1.20.1 GameTest Results"
+            echo ""
+            echo "**Status:** All 16 required GameTests passed"
+            echo ""
+            echo '```text'
+            grep -E 'Simply Additions initialized|Running test batch|All [0-9]+ required tests passed' "$LOG"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload built Forge 1.20.1 SRG mod JAR
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: simply-additions-1.20.1-forge-jar
+          path: |
+            versions/1.20.1/build/libs/simply-additions-1.20.1-forge-*.jar
+            !versions/1.20.1/build/libs/*-sources.jar
+            !versions/1.20.1/build/libs/*-javadoc.jar
+            !versions/1.20.1/build/libs/*-dev.jar
+          if-no-files-found: error
+
+      - name: Upload GameTest server logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gametest-server-logs-1.20.1
+          path: |
+            versions/1.20.1/run/logs/
+            versions/1.20.1/run/crash-reports/
+          if-no-files-found: ignore
+
+      - name: Surface failure excerpt
+        if: failure()
+        shell: bash
+        run: |
+          if [ -f /tmp/gradle-build-1.20.1.log ] && grep -qE "error:|FAILURE:|Compilation failed|Could not resolve" /tmp/gradle-build-1.20.1.log; then
+            EXCERPT=$(grep -E "\.java:[0-9]+: error:|symbol:|location:|FAILURE:|What went wrong:|> |Could not" /tmp/gradle-build-1.20.1.log | head -n 45 | tr '\n' ' | ' | head -c 2500)
+            echo "::error title=Gradle Build Error::$EXCERPT"
+          fi
+          if [ -f run/logs/latest.log ]; then
+            EXCERPT=$(grep -iE 'failed|required tests|GameTest|ERROR|FATAL|Exception|Assertion|Caused by' run/logs/latest.log | tail -n 35 | tr '\n' ' | ' | head -c 2500)
+            echo "::error title=GameTest Log::$EXCERPT"
+          elif [ -f /tmp/gradle-gametest-1.20.1.log ]; then
+            EXCERPT=$(grep -iE 'FAILURE:|ERROR|Exception|Caused by|What went wrong:|> ' /tmp/gradle-gametest-1.20.1.log | tail -n 35 | tr '\n' ' | ' | head -c 2500)
+            echo "::error title=GameTest Gradle Output::$EXCERPT"
+          fi

@@ -1,0 +1,32 @@
+{
+  "type": "simplyadditions:assembler",
+  "required_tier": 1,
+  "energy_cost": 80000,
+  "process_time": 200,
+  "pattern": [
+    "AGA",
+    "PMP",
+    "ARA"
+  ],
+  "key": {
+    "A": {
+      "item": "simplyadditions:ferro_flux_alloy"
+    },
+    "G": {
+      "item": "minecraft:gold_block"
+    },
+    "P": {
+      "item": "minecraft:sticky_piston"
+    },
+    "R": {
+      "item": "minecraft:redstone_block"
+    },
+    "M": {
+      "item": "simplyadditions:basic_assembler"
+    }
+  },
+  "result": {
+    "item": "simplyadditions:advanced_assembler",
+    "count": 1
+  }
+}

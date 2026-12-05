@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "simplyadditions:block/basic_coal_generator_top",
+    "front": "simplyadditions:block/basic_coal_generator_front_lit",
+    "side": "simplyadditions:block/basic_coal_generator_side"
+  }
+}

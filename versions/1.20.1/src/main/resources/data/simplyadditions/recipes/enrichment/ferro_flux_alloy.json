@@ -1,0 +1,29 @@
+{
+  "type": "simplyadditions:enrichment",
+  "ingredients": [
+    {
+      "ingredient": {
+        "item": "minecraft:iron_ingot"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:copper_ingot"
+      },
+      "count": 1
+    },
+    {
+      "ingredient": {
+        "item": "minecraft:redstone"
+      },
+      "count": 2
+    }
+  ],
+  "result": {
+    "item": "simplyadditions:ferro_flux_alloy",
+    "count": 1
+  },
+  "energy_per_tick": 200,
+  "process_time": 60
+}

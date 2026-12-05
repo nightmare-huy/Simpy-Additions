@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "simplyadditions:block/ultimate_assembler_top",
+    "front": "simplyadditions:block/ultimate_assembler_front_active",
+    "side": "simplyadditions:block/ultimate_assembler_side"
+  }
+}

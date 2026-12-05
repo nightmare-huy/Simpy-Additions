@@ -1,0 +1,8 @@
+{
+  "parent": "simplyadditions:block/growth_accelerator_base",
+  "textures": {
+    "top": "simplyadditions:block/ultimate_growth_accelerator_top",
+    "bottom": "simplyadditions:block/ultimate_growth_accelerator_bottom",
+    "side": "simplyadditions:block/ultimate_growth_accelerator_side"
+  }
+}

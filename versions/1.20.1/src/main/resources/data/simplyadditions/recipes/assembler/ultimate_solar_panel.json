@@ -1,0 +1,32 @@
+{
+  "type": "simplyadditions:assembler",
+  "required_tier": 3,
+  "energy_cost": 2000000,
+  "process_time": 420,
+  "pattern": [
+    "SNS",
+    "AMA",
+    "NQN"
+  ],
+  "key": {
+    "A": {
+      "item": "simplyadditions:simplyrium_alloy"
+    },
+    "N": {
+      "item": "minecraft:netherite_ingot"
+    },
+    "S": {
+      "item": "minecraft:amethyst_block"
+    },
+    "Q": {
+      "item": "minecraft:quartz_block"
+    },
+    "M": {
+      "item": "simplyadditions:elite_solar_panel"
+    }
+  },
+  "result": {
+    "item": "simplyadditions:ultimate_solar_panel",
+    "count": 1
+  }
+}

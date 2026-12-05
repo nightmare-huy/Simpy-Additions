@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "simplyadditions:basic_growth_accelerator",
+    "simplyadditions:basic_coal_generator",
+    "simplyadditions:basic_solar_panel"
+  ]
+}

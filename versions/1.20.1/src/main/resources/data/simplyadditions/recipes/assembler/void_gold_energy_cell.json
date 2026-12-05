@@ -1,0 +1,29 @@
+{
+  "type": "simplyadditions:assembler",
+  "required_tier": 2,
+  "energy_cost": 300000,
+  "process_time": 250,
+  "pattern": [
+    "AGA",
+    "RCR",
+    "AGA"
+  ],
+  "key": {
+    "A": {
+      "item": "simplyadditions:void_gold_alloy"
+    },
+    "G": {
+      "item": "minecraft:gold_block"
+    },
+    "R": {
+      "item": "minecraft:redstone_block"
+    },
+    "C": {
+      "item": "simplyadditions:ferro_flux_energy_cell"
+    }
+  },
+  "result": {
+    "item": "simplyadditions:void_gold_energy_cell",
+    "count": 1
+  }
+}
